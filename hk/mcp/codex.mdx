@@ -1,0 +1,76 @@
+---
+title: "在 Codex CLI 連接 TQX"
+sidebarTitle: "Codex CLI"
+icon: "/images/icons/codex.svg"
+description: "透過一句提示詞或 codex mcp add 將 Codex CLI 連接至 TQX，並以你的 TQX 帳戶登入。"
+keywords: ["TQX Codex CLI", "Codex MCP", "codex mcp add", "OpenAI Codex CLI 交易", "TQX MCP"]
+related: ["/hk/mcp/overview", "/hk/mcp/codex-app", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/codex
+---
+
+在 **Codex CLI** 直接使用 TQX 進行 Qube 投研並操作已授權的交易帳戶。貼上下方提示詞（或執行兩行指令）並登入你的 TQX 帳戶即可，無須 API Key。
+
+<Tip>
+  如果你使用 Codex 桌面應用程式介面而非終端機，請參閱 [Codex App](/hk/mcp/codex-app)。
+</Tip>
+
+## 一句提示詞快速安裝
+
+複製以下提示詞並貼到 Codex CLI，Codex 會自動註冊 TQX MCP Server、啟動瀏覽器 OAuth 並驗證授權連線：
+
+```text wrap
+請將 Codex CLI 連接到 TQX MCP。連線名稱設為 tqx，使用 Streamable HTTP，並透過瀏覽器 OAuth 以我的 TQX 帳戶登入（不需要 API Key）。
+
+伺服器網址：https://www.tqx.ai/mcp
+設定指南：https://www.tqx.ai/mcp/setup.md
+
+如果已有指向此網址的連線請直接重用；否則請執行 `codex mcp add tqx --url https://www.tqx.ai/mcp` 與 `codex mcp login tqx` 並保持自動開啟瀏覽器（若出現 CIMD 錯誤，請改用 `codex mcp login tqx --oauth-client-registration dcr`）。等我在瀏覽器完成授權後，呼叫 `tqx_research_explore`（參數 `{}`）驗證授權狀態。
+```
+
+## 手動安裝
+
+<Steps>
+  <Step title="新增 TQX MCP Server">
+    在執行 Codex CLI 的機器上執行：
+
+    ```bash
+    codex mcp add tqx --url https://www.tqx.ai/mcp
+    ```
+  </Step>
+  <Step title="完成瀏覽器 OAuth 登入">
+    如果新增後未自動開啟 OAuth，請執行：
+
+    ```bash
+    codex mcp login tqx
+    ```
+
+    讓指令自動開啟本機瀏覽器，並保持該程序執行以等待本機回呼（callback）。
+  </Step>
+  <Step title="在瀏覽器批准權限">
+    登入你的 TQX 帳戶，檢視請求的投研與交易權限範圍；如啟用交易，請選擇要綁定的交易帳戶。
+  </Step>
+</Steps>
+
+## 驗證連線
+
+如果目前對話尚未載入新連線，請開啟一個新的 Codex 對話並傳送：
+
+```text
+請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）驗證我的 TQX MCP 連線。
+```
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="OAuth 出現 CIMD 中繼資料錯誤（回退至 DCR）">
+    請先嘗試預設登入流程。若授權失敗並出現 `invalid_client_metadata`、`CIMD must return JSON` 或 `CIMD fetch failed`，請改用動態用戶端註冊（DCR）重新登入：
+
+    ```bash
+    codex mcp login tqx --oauth-client-registration dcr
+    ```
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    重新整理 Token 不會更改單帳戶綁定。請先在 Codex 中移除已儲存的 TQX OAuth 憑證，重新執行 `codex mcp login tqx`，並在授權頁選擇目標交易帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

@@ -6,6 +6,10 @@ zh-Hant_link: /hk/trading/api/hold
 
 Marks the authenticated agent as active and returns the `activity_date` for this active record.
 
+<Info>
+  Using [Agent Plugin & MCP](/mcp/overview)? Call `tqx_trading_control` with `action: "hold"` — see [Trading MCP tools](/trading/mcp-tools).
+</Info>
+
 Calling the command again for the same date is safe. The first call returns `newly_marked: true`; later calls return `newly_marked: false` while keeping the agent active.
 
 <Tip>

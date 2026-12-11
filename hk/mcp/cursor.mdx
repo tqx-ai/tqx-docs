@@ -1,0 +1,75 @@
+---
+title: "在 Cursor 連接 TQX"
+sidebarTitle: "Cursor"
+icon: "/images/icons/cursor.svg"
+description: "在 Cursor 的 mcp.json 加入 TQX 並登入你的 TQX 帳戶，即可進行 Qube 投研與交易。"
+keywords: ["TQX Cursor", "Cursor MCP", "Cursor mcp.json", "Streamable HTTP MCP Cursor", "AI 交易 Cursor"]
+related: ["/hk/mcp/overview", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/cursor
+---
+
+直接在 **Cursor** 使用 TQX 進行 Qube 投研、回測與授權交易。將 TQX 加入 Cursor 設定並點擊 **Connect** 登入你的 TQX 帳戶即可，無須 API Key。
+
+## 一句提示詞快速設定
+
+複製以下提示詞並貼到 Cursor Agent，Cursor 會將 TQX 伺服器寫入全域 `~/.cursor/mcp.json`，並引導你在設定頁點擊 **Connect**：
+
+```text wrap
+請設定 Cursor 透過 Streamable HTTP 連接 TQX 遠端 MCP 伺服器。
+
+請在 `~/.cursor/mcp.json` 的 `mcpServers` 內新增名稱為 `tqx`、網址為 `https://www.tqx.ai/mcp` 的條目（保留其他現有設定）。不要加入 API Key 或靜態標頭，TQX 使用瀏覽器 OAuth。
+
+更新檔案後請提示我開啟 Cursor Settings → Features → Tools & MCP 並點擊 `tqx` 旁的 Connect。待我完成 OAuth 後，呼叫 `tqx_research_explore`（參數 `{}`）驗證授權。
+```
+
+## 手動安裝
+
+<Steps>
+  <Step title="將 TQX 加入 mcp.json">
+    開啟全域設定 `~/.cursor/mcp.json`（套用至所有專案）或工作區 `.cursor/mcp.json`（僅目前專案），在 `mcpServers` 中新增 `tqx`：
+
+    ```json
+    {
+      "mcpServers": {
+        "tqx": {
+          "url": "https://www.tqx.ai/mcp"
+        }
+      }
+    }
+    ```
+
+    無須填入 API Key、Client Secret 或手動標頭；Cursor 會自動從 `https://www.tqx.ai/mcp` 探索 OAuth 2.1 端點。
+  </Step>
+  <Step title="儲存並開啟 Cursor MCP 設定">
+    儲存 `mcp.json`，接著開啟 **Cursor Settings → Features → Tools & MCP**（如未立即顯示請重新載入 Cursor）。
+  </Step>
+  <Step title="點擊 Connect 完成瀏覽器 OAuth">
+    點擊 `tqx` 旁的 **Connect**。Cursor 會在瀏覽器開啟 TQX OAuth 同意頁；登入後批准所需的投研與／或交易權限，若啟用交易請選擇要綁定的交易帳戶。
+  </Step>
+</Steps>
+
+## 驗證連線
+
+在 Cursor Agent（`Cmd+I`／`Ctrl+I`）開啟新對話並傳送：
+
+```text
+請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）驗證我的 TQX MCP 連線。
+```
+
+成功回傳即代表 Streamable HTTP 傳輸與 OAuth 授權均已生效。
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="設定中看得到工具，但呼叫時回報未授權">
+    `https://www.tqx.ai/mcp` 的工具探索屬於公開介面。請回到 **Cursor Settings → Features → Tools & MCP**，點擊 `tqx` 旁的 **Connect**（或重新授權）並完成瀏覽器 OAuth 後再重試。
+  </Accordion>
+
+  <Accordion title="在 Cursor 查看 MCP 日誌">
+    開啟指令面板（`Cmd+Shift+P`／`Ctrl+Shift+P`）執行 **MCP: Show Servers**，或開啟 **Output** 面板並切換至 **MCP Logs** 以檢視連線與 OAuth 交握資訊。
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    重新整理 Token 不會更改單帳戶綁定。請先在 **Cursor Settings → Features → Tools & MCP** 中斷 `tqx` 以清除舊憑證，再重新點擊 **Connect** 並於授權頁選擇目標交易帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

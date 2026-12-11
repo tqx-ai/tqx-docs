@@ -3,7 +3,7 @@ title: Qube 常見問題
 sidebarTitle: Qube
 description: Qube 常見問題：Qube 投研使用指南。
 en_link: /faq/qube
-related: ["/hk/qube", "/hk/qube/research/info", "/hk/data/info", "/hk/cli"]
+related: ["/hk/qube", "/hk/qube/research/info", "/hk/data/info", "/hk/qube/mcp"]
 ---
 
 ## Qube 是甚麼？ {#what-is-qube}
@@ -12,7 +12,7 @@ Qube 是 TQX 面向量化研究的 AI 工作區，串連問題、數據、程式
 
 ## 如何使用？ {#access}
 
-你可以使用網頁對話及研究資產庫、[Qube CLI](/hk/qube/cli/quickstart)，或 [TypeScript SDK](/hk/qube/sdk/overview)，操作同一套研究資產。
+你可以使用網頁對話及研究資產庫、透過 AI Agent 連接 [Qube MCP](/hk/qube/mcp)、[Qube CLI](/hk/qube/cli/quickstart)，或 [TypeScript SDK](/hk/qube/sdk/overview)，操作同一套研究資產。
 
 ## 儲存會執行程式嗎？ {#history}
 
@@ -20,7 +20,7 @@ Qube 是 TQX 面向量化研究的 AI 工作區，串連問題、數據、程式
 
 ## 產生的策略可以實盤交易嗎？ {#live-trading}
 
-可以。編程代理可使用 `tqx research` 讀取及評估 Qube 策略與回測結果，再使用 `tqx trading` 查詢已連接帳戶，並在授權範圍內執行交易。請設定 Agent 評估訊號時間、流動性、成本、風險及其他期間的證據。回測模擬交易，實盤執行則使用[交易流程](/hk/trading/info)。歷史結果不能保證未來表現。
+可以。透過 [Agent Plugin 與 MCP](/hk/mcp/overview) 連接的 AI Agent 可使用 [Qube MCP](/hk/qube/mcp) 讀取及評估 Qube 策略與回測結果，再透過 [交易 MCP 工具](/hk/trading/mcp-tools) 查詢已連接帳戶，並在授權範圍內執行交易（腳本環境同樣可使用 `tqx research` 與 `tqx trading`）。請設定 Agent 評估訊號時間、流動性、成本、風險及其他期間的證據。回測模擬交易，實盤執行則使用 [交易流程](/hk/trading/info)。歷史結果不能保證未來表現。
 
 ## 應使用哪個數據 API？ {#data}
 

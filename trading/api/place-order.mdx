@@ -6,6 +6,10 @@ zh-Hant_link: /hk/trading/api/place-order
 
 Submits an order to the authenticated trading account. The API acknowledges the request with a signal envelope; it does not synchronously guarantee that the order was filled.
 
+<Info>
+  Using [Agent Plugin & MCP](/mcp/overview)? Call `tqx_trading_order` with `action: "place"` — see [Trading MCP tools](/trading/mcp-tools).
+</Info>
+
 <Warning>
   Configure the agent to validate the account mode, market, symbol, side,
   quantity, price, and risk limits before submitting an order. Use a `PAPER`

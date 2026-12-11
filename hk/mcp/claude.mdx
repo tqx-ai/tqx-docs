@@ -1,0 +1,77 @@
+---
+title: "在 Claude Desktop 與 Claude.ai 連接 TQX"
+sidebarTitle: "Claude Desktop 與網頁版"
+icon: "/images/icons/claude.svg"
+description: "在 Claude Desktop 或 Claude.ai 加入 TQX 並登入你的 TQX 帳戶，即可進行 Qube 投研與交易。"
+keywords: ["TQX Claude Desktop", "TQX Claude.ai", "Claude 插件 ZIP", "Claude 自訂連接器 MCP", "TQX MCP"]
+related: ["/hk/mcp/overview", "/hk/mcp/claude-code", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/claude
+---
+
+直接在 Claude Desktop 或 Claude 網頁版（`claude.ai`）使用 TQX，進行 Qube 策略研究並操作已授權的交易帳戶。只需在 Claude 上傳 TQX 插件並登入你的 TQX 帳戶，無須 API Key。
+
+<Info>
+  Claude Desktop 與 Claude 網頁版需要你在介面中手動點擊上傳插件或新增連接器；Claude 無法僅靠對話提示詞自動安裝插件。
+</Info>
+
+## 推薦方式：上傳 TQX 插件 ZIP
+
+官方託管的插件壓縮檔已預先設定好 `https://www.tqx.ai/mcp` 連接器，並內建四個 TQX Skills（`tqx-setup`、`tqx-trading`、`tqx-research`、`tqx-data`）。
+
+<Steps>
+  <Step title="下載 Claude 插件 ZIP">
+    下載 [tqx-claude.zip](https://www.tqx.ai/mcp/plugins/claude.zip)。
+  </Step>
+  <Step title="在 Claude 上傳插件">
+    開啟 **Customize → Plugins → + → Upload plugin**，選擇剛下載的 `tqx-claude.zip`。
+  </Step>
+  <Step title="連接並完成 OAuth">
+    啟用 **TQX** 插件；若出現提示請切至其 **Connectors** 分頁並點擊 **Connect**。在瀏覽器登入 TQX 帳戶並批准所需的投研與交易權限。
+  </Step>
+  <Step title="在對話中啟用 TQX">
+    送出第一個指令前，請確認目前對話或 Cowork 工作階段已開啟 TQX。
+  </Step>
+</Steps>
+
+## 備選方式：新增自訂連接器
+
+如果你的 Claude 方案或工作空間不支援上傳插件，或你只需要純遠端 MCP 連線：
+
+<Steps>
+  <Step title="開啟自訂連接器設定">
+    在 Claude 開啟 **Customize → Connectors → + Add → Add custom connector**。
+  </Step>
+  <Step title="填入 TQX MCP 伺服器資訊">
+    - **Name**：`TQX`
+    - **Remote MCP server URL**：`https://www.tqx.ai/mcp`
+
+    保留系統偵測到的驗證設定並點擊 **Add**。
+  </Step>
+  <Step title="使用 TQX 帳戶登入">
+    點擊 **Connect** 開啟瀏覽器 OAuth 授權頁，批准存取後在對話中啟用 TQX 連接器。
+  </Step>
+</Steps>
+
+<Note>
+  在 Claude **Team** 與 **Enterprise** 方案中，須由組織擁有者（Owner）先為工作空間啟用插件或新增自訂連接器，成員才能連接各自的 TQX 帳戶。
+</Note>
+
+## 驗證連線
+
+完成連接後，在 Claude 對話貼上以下提示詞檢查授權狀態：
+
+```text
+請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）驗證我的 TQX 連線，並顯示已授權的權限範圍與可用交易帳戶。
+```
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="首次使用工具時 Claude 再次要求登入">
+    `https://www.tqx.ai/mcp` 的工具探索屬於公開介面，看到連接器不代表已完成 OAuth。請點擊 **Connect**（或依照對話中的登入按鈕）在瀏覽器完成授權，再重新驗證。
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    若先前綁定了單一交易帳戶而需要更換，請在 Claude 連接器設定中先中斷並移除 TQX 授權，再重新點擊 **Connect** 進行全新 OAuth 授權，於同意頁重新選擇帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

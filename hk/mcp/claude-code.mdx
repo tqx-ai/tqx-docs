@@ -1,0 +1,155 @@
+---
+title: "在 Claude Code 連接 TQX"
+sidebarTitle: "Claude Code"
+icon: "/images/icons/claude-code.svg"
+description: "透過一句提示詞或終端機指令將 Claude Code 連接至 TQX，並以你的 TQX 帳戶登入。"
+keywords: ["TQX Claude Code", "Claude Code MCP", "TQX Agent Plugin", "claude mcp add", "AI 交易 Claude Code"]
+related: ["/hk/mcp/overview", "/hk/mcp/claude", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/claude-code
+---
+
+在 **Claude Code** 直接使用 TQX 進行 Qube 因子與策略研究，並操作已授權的交易帳戶。貼上下方提示詞（或執行兩行指令）並登入你的 TQX 帳戶即可，無須 API Key。
+
+## 一句提示詞快速安裝
+
+複製以下提示詞並貼到 Claude Code，Claude 會自動註冊 TQX MCP Server、開啟瀏覽器 OAuth 並驗證授權連線：
+
+```text wrap
+請將 Claude Code 連接到 TQX MCP。連線名稱設為 tqx，使用 Streamable HTTP，並透過瀏覽器 OAuth 以我的 TQX 帳戶登入（不需要 API Key）。
+
+伺服器網址：https://www.tqx.ai/mcp
+設定指南：https://www.tqx.ai/mcp/setup.md
+
+如果已有指向此網址的連線請直接重用；否則請執行 `claude mcp add --transport http --scope user tqx https://www.tqx.ai/mcp`，接著執行 `claude mcp login tqx` 並保持自動開啟瀏覽器。等我在瀏覽器完成授權後，呼叫 `tqx_research_explore`（參數 `{}`）驗證授權狀態。
+```
+
+## 手動安裝
+
+可選擇推薦的直接 MCP 設定（自動取得遠端 TQX Skills），或透過 Claude 插件市場安裝本地插件包。
+
+<Tabs>
+  <Tab title="MCP 指令（推薦）">
+    `claude mcp add` 會跨工作階段保存設定、直接啟動瀏覽器 OAuth，並自動從 `https://www.tqx.ai/mcp` 取得遠端 TQX Skills。
+
+    <Steps>
+      <Step title="註冊 TQX MCP Server">
+        在終端機執行：
+
+        ```bash
+        claude mcp add --transport http --scope user tqx https://www.tqx.ai/mcp
+        ```
+      </Step>
+      <Step title="透過瀏覽器 OAuth 登入">
+        執行以下指令，讓 Claude Code 在瀏覽器開啟 TQX OAuth 授權頁：
+
+        ```bash
+        claude mcp login tqx
+        ```
+
+        你也可以在 Claude Code 介面中執行 `/mcp`，選擇 **tqx** 並依照授權提示完成登入。
+
+        <Note>
+          即使 `claude mcp list` 顯示 `Connected` 也不要略過登入。`https://www.tqx.ai/mcp` 的工具探索屬於公開介面，單純顯示已連線並不代表已完成授權。
+        </Note>
+      </Step>
+      <Step title="在瀏覽器批准權限">
+        登入你的 TQX 帳戶，勾選要授予的投研與／或交易權限範圍；如啟用交易，請選擇要綁定的交易帳戶。
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="插件市場">
+    在 Claude Code 2.1.275 或更新版本中安裝內含本機 Skills 的 `tqx-agent-plugin`：
+
+    <Steps>
+      <Step title="安裝插件">
+        在 Claude Code 內執行：
+
+        ```text
+        /plugin install tqx-agent-plugin --marketplace tqx-ai/tqx-ts
+        ```
+
+        或在終端機執行：
+
+        ```bash
+        claude plugin marketplace add tqx-ai/tqx-ts
+        claude plugin install tqx-agent-plugin@tqx-plugins
+        ```
+      </Step>
+      <Step title="透過 /mcp 完成授權">
+        在 Claude Code 內輸入 `/mcp`，選擇 **TQX** 並完成瀏覽器 OAuth 流程。
+      </Step>
+      <Step title="執行 tqx-setup">
+        請 Claude 執行 `tqx-setup` Skill 以檢查工具與授權狀態。
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="本機插件 ZIP">
+    如果你偏好下載預先設定好 `https://www.tqx.ai/mcp` 的本機插件壓縮檔：
+
+    <Steps>
+      <Step title="下載並解壓縮插件">
+        ```bash
+        curl -fsSL https://www.tqx.ai/mcp/plugins/claude.zip -o tqx-claude.zip
+        unzip -q tqx-claude.zip -d tqx-claude-plugin
+        ```
+      </Step>
+      <Step title="指定插件目錄啟動 Claude Code">
+        ```bash
+        claude --plugin-dir ./tqx-claude-plugin
+        ```
+
+        `--plugin-dir` 僅對目前工作階段有效；後續啟動時請重複傳入相同參數。
+      </Step>
+      <Step title="完成 OAuth">
+        在該工作階段執行 `/mcp` 完成登入，再執行 `tqx-setup` 驗證連線。
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## 驗證連線
+
+如果目前的工作階段尚未載入新工具，請開啟一個新的 Claude Code 工作階段並傳送只讀檢查：
+
+```text
+請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）來驗證我的 TQX MCP 連線。
+```
+
+成功回傳結果即代表傳輸與 OAuth 授權均已生效。
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="OAuth 出現 CIMD 中繼資料錯誤（回退至 DCR）">
+    請先嘗試預設 OAuth 流程。若瀏覽器授權回報 `invalid_client_metadata`、`CIMD must return JSON` 或 `CIMD fetch failed`，請改用動態用戶端註冊（DCR）：
+
+    1. 讀取 `https://www.tqx.ai/.well-known/oauth-protected-resource` 中的 `authorization_servers[0]`，再存取 `<issuer>/.well-known/oauth-authorization-server` 取得 `registration_endpoint`。
+    2. 向 `registration_endpoint` 發送 `POST` JSON：
+
+    ```json
+    {
+      "client_name": "Claude Code",
+      "redirect_uris": ["http://localhost/callback", "http://127.0.0.1/callback"],
+      "token_endpoint_auth_method": "none"
+    }
+    ```
+
+    3. 使用回傳的 `client_id`（`dcr_...`）重新註冊伺服器並登入：
+
+    ```bash
+    claude mcp remove tqx -s user
+    claude mcp add --transport http --scope user --client-id '<dcr_client_id>' tqx https://www.tqx.ai/mcp
+    claude mcp login tqx
+    ```
+  </Accordion>
+
+  <Accordion title="在 SSH 或無本機瀏覽器環境執行">
+    僅在無法開啟本機瀏覽器的遠端、SSH 或無頭環境中使用 `claude mcp login tqx --no-browser`，再手動將終端機輸出的授權連結貼到瀏覽器完成同意。
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    若先前僅授權單一交易帳戶，重新整理 Token 或重新連線並不會切換帳戶。請先清除 Claude Code 內儲存的 OAuth 憑證，重新執行 `claude mcp login tqx`，並在授權頁重新選擇目標帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

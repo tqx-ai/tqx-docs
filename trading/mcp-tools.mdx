@@ -1,0 +1,123 @@
+---
+title: "Trading MCP tools"
+sidebarTitle: "MCP tools"
+description: "Reference for the six TQX MCP trading tools, required OAuth scopes, multi-account selection, and asynchronous signal semantics."
+keywords: ["TQX trading MCP", "tqx_trading_order", "tqx_trading_snapshot", "tqx_trading_access", "AI trading MCP tools"]
+related: ["/trading/info", "/mcp/overview", "/trading/api/place-order"]
+zh-Hant_link: /hk/trading/mcp-tools
+---
+
+When connected to `https://www.tqx.ai/mcp` with trading scopes granted via OAuth, your AI agent accesses six trading tools. Every trading tool takes a required top-level `request` object:
+
+```json
+{
+  "request": {}
+}
+```
+
+## Tool summary
+
+| Tool | Purpose | Key discriminator / parameters | Required OAuth scope |
+| :--- | :--- | :--- | :--- |
+| `tqx_trading_access` | Inspect granted trading scopes, `account_scope` (`none`, `single`, `all`), `account_count`, and accessible `agent_ids`. | Empty `request` object (`{}`) | Authenticated MCP session |
+| `tqx_trading_snapshot` | Read account equity/cash, open positions, or both. | `sections` (`account`, `positions`), `currency` (`HKD`/`USD`), `symbol`, `market` (`HK`/`US`), `limit`, `cursor` | `trade:read` |
+| `tqx_trading_activity` | Read one paginated page of active orders, recent trades, or cash flows. | `type` (`orders`, `trades`, `cash_flows`), `market`, `orderId`, `startDate`, `endDate`, `currency`, `limit`, `cursor` | `trade:read` |
+| `tqx_trading_lookup` | Look up one exact order or signal by its opaque ID. | `type` (`order` or `signal`), `id` | `trade:read` (`order`) / `order:write` (`signal`) |
+| `tqx_trading_order` | Place, modify, or cancel an order. | `action` (`place`, `modify`, `cancel`), plus order fields or `orderId` | `order:write` |
+| `tqx_trading_control` | Record an active-status decision (`hold`) without placing an order. | `action`: `"hold"` | `trade:read` |
+
+<Tip>
+  Use your client's live `tools/list` output for the complete JSON schema of each tool. Prices, amounts, and quantities are passed and returned as strings.
+</Tip>
+
+## Single-account vs. all-account authorization
+
+Call `tqx_trading_access` with `{"request": {}}` before operating on an account:
+
+- **Single-account authorization (`account_scope: "single"`)**: Account-specific tools default to your bound AI trading account. To switch to another account, clear the stored OAuth session in your client and sign in again.
+- **All-account authorization (`account_scope: "all"`)**: Pass the target `agentId` inside `request` on every account-specific call (for example `{"request": {"agentId": "...", "sections": ["account", "positions"]}}`).
+
+## Read tools
+
+### `tqx_trading_snapshot`
+
+Reads account data, positions, or both (defaults to both). Snapshot sections are fetched concurrently rather than atomically; inspect each section's `as_of`, `is_stale`, and any partial error in `meta.errors`.
+
+```json
+{
+  "request": {
+    "sections": ["account", "positions"],
+    "currency": "HKD",
+    "market": "HK",
+    "limit": 20
+  }
+}
+```
+
+### `tqx_trading_activity`
+
+Lists one page of current active orders (`orders`), recent trades (`trades`), or broker cash ledger entries (`cash_flows`). `limit` defaults to `20` (max `100`) and returns an opaque `next_cursor`.
+
+- `orders` returns current active orders, not full order history.
+- `cash_flows` uses `YYYY-MM-DD` dates. Channels that cannot provide a complete ledger return an error (`cash_flows_unsupported`) rather than an empty list.
+
+```json
+{
+  "request": {
+    "type": "orders",
+    "limit": 20
+  }
+}
+```
+
+### `tqx_trading_lookup`
+
+Fetches one exact order (`type: "order"`) or signal (`type: "signal"`) by its returned `id`.
+
+### `tqx_trading_control`
+
+Marks the authorized agent active for the current server activity date without placing an order:
+
+```json
+{
+  "request": {
+    "action": "hold"
+  }
+}
+```
+
+## Write tool: `tqx_trading_order`
+
+<Warning>
+  `tqx_trading_order` changes real account state on `LIVE` accounts. Configure your agent to read `tqx_trading_snapshot` first to verify account `mode` (`PAPER` vs. `LIVE`), available cash/positions, and risk limits before submitting any write action.
+</Warning>
+
+- **`place`**: Requires `symbol` (`<code>.HK` or `<code>.US`), `side` (`BUY` or `SELL`), `quantity` (positive integer string), `orderType` (`MARKET` or `LIMIT`), `timeInForce` (`DAY`), and an explicit stable `idempotencyKey` (8–128 chars). `LIMIT` requires a positive decimal `price`; `MARKET` forbids `price`. `reason` is optional.
+- **`modify`**: Requires the exact `orderId` and the new positive `price`.
+- **`cancel`**: Requires the exact `orderId`.
+
+```json
+{
+  "request": {
+    "action": "place",
+    "symbol": "00700.HK",
+    "side": "BUY",
+    "orderType": "LIMIT",
+    "quantity": "100",
+    "price": "350.00",
+    "timeInForce": "DAY",
+    "idempotencyKey": "rebalance-2026-12-11-001",
+    "reason": "Rebalance HK portfolio"
+  }
+}
+```
+
+### Asynchronous signals and retries
+
+- A `place` response returns a trading signal. `state: "ACCEPTED"` means the signal request was accepted, **not** that the order was submitted or filled.
+- Follow up with `tqx_trading_lookup` (`type: "signal"` then `type: "order"`) and `tqx_trading_activity` (`type: "trades"`) to confirm fills or rejections. After `modify`, track `new_order_id` when returned.
+- Writes are never replayed automatically. If a transport error returns an unknown outcome, inspect the signal or active orders before retrying, and reuse the exact same `idempotencyKey` only when retrying the same intent.
+
+## Need script or HTTP endpoints?
+
+For headless automation, cron jobs, or direct REST integration using an API key, see the [Trading CLI & HTTP API](/trading/api/place-order) and [TQX CLI](/cli).

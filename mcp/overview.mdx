@@ -1,0 +1,101 @@
+---
+title: "Connect your AI agent"
+sidebarTitle: "Quickstart"
+description: "Pick your AI app, connect it to TQX, and sign in with your TQX account to research in Qube and trade."
+keywords: ["TQX", "connect AI agent", "TQX MCP", "TQX Agent Plugin", "Claude trading", "ChatGPT trading", "Cursor trading"]
+related: ["/mcp/claude", "/mcp/claude-code", "/mcp/chatgpt", "/trading/info", "/qube"]
+zh-Hant_link: /hk/mcp/overview
+---
+
+Connect your favorite AI app to TQX so it can research factors and strategies in Qube, check your portfolio, and trade within the limits you approve.
+
+Pick the app you use below—each guide walks you through the exact steps, and you simply sign in with your TQX account. No API key or CLI setup is needed.
+
+## Choose your app
+
+### Desktop & web apps
+
+Best if you prefer clicking through settings or uploading a file in your app's UI.
+
+<Columns cols={3}>
+  <Card title="Claude Desktop & Web" icon="/images/icons/claude.svg" href="/mcp/claude">
+    Research, backtest, and trade in Claude Desktop or Claude.ai.
+  </Card>
+  <Card title="ChatGPT" icon="/images/icons/chatgpt.svg" href="/mcp/chatgpt">
+    Research, backtest, and trade directly inside ChatGPT Work.
+  </Card>
+  <Card title="Codex App" icon="/images/icons/codex-app.svg" href="/mcp/codex-app">
+    Run Qube research and trading from the Codex desktop app.
+  </Card>
+</Columns>
+
+### Terminal & editors
+
+Best if you work in a terminal or code editor—copy a one-line prompt or command to connect.
+
+<Columns cols={3}>
+  <Card title="Claude Code" icon="/images/icons/claude-code.svg" href="/mcp/claude-code">
+    Run TQX research and trading tools from Claude Code.
+  </Card>
+  <Card title="Codex CLI" icon="/images/icons/codex.svg" href="/mcp/codex">
+    Run TQX research and trading tools from Codex CLI.
+  </Card>
+  <Card title="Antigravity" icon="/images/icons/antigravity.png" href="/mcp/antigravity">
+    Connect TQX with built-in guides inside Antigravity.
+  </Card>
+  <Card title="Cursor" icon="/images/icons/cursor.svg" href="/mcp/cursor">
+    Connect TQX in Cursor for research, backtests, and trading.
+  </Card>
+  <Card title="Gemini CLI" icon="/images/icons/gemini-cli.svg" href="/mcp/gemini-cli">
+    Run TQX research and trading tools from Gemini CLI.
+  </Card>
+</Columns>
+
+### Using another AI app?
+
+<Card title="Other MCP clients" icon="plug" href="/mcp/other-clients">
+  Connect any other AI app, editor, or personal assistant that supports remote MCP connections.
+</Card>
+
+## What your agent can do once connected
+
+- **Research in Qube**: Create and edit Hong Kong or US factors and strategies, run backtests, compare versions, tune parameters, and open interactive performance reports.
+- **Check and operate trading accounts**: View balances, positions, active orders, trades, and cash flows, record a `hold` status, or place, modify, and cancel orders within your approved permissions.
+- **Set up market data**: Guide you through querying Hong Kong and US market data locally with the Python [`tqx-data`](/data/local-package) package.
+
+## You stay in control of permissions
+
+When you sign in to TQX in your browser, you choose exactly what the app can access:
+
+- **Research only** — work on Qube factors, strategies, and backtests without linking a trading account.
+- **Read-only trading** — inspect balances, positions, orders, and trades without order placement access.
+- **Full trading** — allow the agent to place, modify, and cancel orders on either a single chosen **PAPER**/**LIVE** account or **All trading accounts**.
+
+<Note>
+  Need to switch to a different trading account later? Sign out or disconnect TQX in your app, then connect again to pick the new account on the sign-in screen.
+</Note>
+
+## Technical details
+
+<Accordion title="Server URL, plugin downloads, and protocol details">
+  Most users do not need these directly—just follow your app's guide above.
+
+  - **Remote MCP server URL**: `https://www.tqx.ai/mcp` (Streamable HTTP with browser OAuth)
+  - **Direct plugin downloads** (pre-configured for `https://www.tqx.ai/mcp` with bundled TQX Skills `tqx-setup`, `tqx-trading`, `tqx-research`, and `tqx-data`):
+    - Claude: [claude.zip](https://www.tqx.ai/mcp/plugins/claude.zip)
+    - Antigravity: [antigravity.zip](https://www.tqx.ai/mcp/plugins/antigravity.zip)
+    - ChatGPT Work: [chatgpt.zip](https://www.tqx.ai/mcp/plugins/chatgpt.zip)
+  - **Skills over MCP**: Clients connecting directly via `https://www.tqx.ai/mcp` without a local plugin bundle receive TQX Skills automatically if the client supports `io.modelcontextprotocol/skills`.
+  - **Headless scripts & CI**: If your environment cannot open a browser to sign in, use [TQX CLI](/cli) or the [Trading CLI & HTTP API](/trading/api/place-order) with an API key.
+</Accordion>
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Start trading" icon="arrow-right-arrow-left" href="/trading/info">
+    Set account permissions, risk limits, and explore trading tools.
+  </Card>
+  <Card title="Explore Qube" icon="flask" href="/qube">
+    Learn how Qube factors, strategies, backtests, and versions work.
+  </Card>
+</Columns>

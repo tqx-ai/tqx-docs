@@ -1,0 +1,94 @@
+---
+title: "Qube MCP"
+sidebarTitle: "Qube MCP"
+description: "Operate Qube factors, strategies, analyses, backtests, versions, tuning, and interactive report views from any AI agent via TQX MCP."
+keywords: ["Qube MCP", "tqx_research_explore", "tqx_research_call", "tqx_open_backtest_view", "tqx_open_factor_analysis_view", "AI quantitative research MCP"]
+related: ["/mcp/overview", "/qube", "/qube/cli/quickstart", "/qube/sdk/overview"]
+zh-Hant_link: /hk/qube/mcp
+---
+
+**Qube MCP** exposes your Qube research workspace over `https://www.tqx.ai/mcp` using browser OAuth. Your AI agent works on the exact same factors, strategies, runs, versions, and tuning studies that appear in the [Qube web workspace](https://www.tqx.ai/qube)—without an API key or CLI installation.
+
+Connect your agent client first using [Agent Plugin & MCP](/mcp/overview). Research scopes are independent of trading account bindings, so you do not need to select a trading account for research-only use.
+
+## Research MCP tools
+
+Qube MCP uses two core tools for discovery and execution, plus two read-only view tools for rich interactive reports:
+
+| Tool | Purpose |
+| :--- | :--- |
+| `tqx_research_explore` | Without arguments (`{}`), returns the deployed research action catalog. With `{ "action": "<name>" }`, returns the exact input schema, output schema, docs, and examples for that action. |
+| `tqx_research_call` | Invokes a catalog action with `{ "action": "<name>", "input": { ... } }` (plus `confirm: true` for destructive deletes). |
+| `tqx_open_backtest_view` | Opens a strategy backtest summary and interactive report card (`{ "type": "qube", "runId": "<run-id>" }`) on MCP Apps-capable hosts, while also returning a structured JSON summary. |
+| `tqx_open_factor_analysis_view` | Opens a factor analysis summary and interactive report card (`{ "type": "qube", "analysisId": "<analysis-id>" }`). |
+
+<Note>
+  Unlike the trading tools, `tqx_research_call` does **not** use a `request` wrapper. Pass `action` and `input` directly at the top level.
+</Note>
+
+## Action families
+
+Call `tqx_research_explore({})` to inspect the live catalog on your connected deployment. The research catalog covers 57 actions across these families:
+
+| Family | Actions |
+| :--- | :--- |
+| `factor`, `strategy` | `list`, `get`, `get_source`, `validate`, `create`, `update`, `save_source`, `delete` |
+| `factor.analysis`, `strategy.backtest` | `submit`, `get`, `list`, `search`, `cancel`, `restore` |
+| `factor.analysis.result` | `get` |
+| `backtest` | `result.get`, `chart.get` |
+| `factor.version`, `strategy.version` | `list`, `get`, `search`, `create`, `restore` |
+| `factor.snapshot` | `list`, `create` |
+| `factor.tuning`, `strategy.tuning` | `submit`, `list`, `search`, `get`, `cancel`, `rerun`, `apply` |
+
+## Required OAuth scopes
+
+- **`research:read`**: List, search, inspect, validate, and read results, charts, versions, and snapshots.
+- **`research:write`**: Create, update configuration, save source, create/restore versions or snapshots, delete assets, and apply tuning results.
+- **`research:run`**: Submit, cancel, or rerun factor analyses, strategy backtests, and tuning studies.
+
+## Example workflow
+
+All resource IDs are lowercase 24-character ObjectIds returned by the API. Saving source, updating configuration, validating, and submitting a run are separate steps protected by source and config revisions.
+
+1. **Discover actions and schemas**:
+
+```json
+{}
+```
+*(via `tqx_research_explore`)*
+
+2. **List existing strategies**:
+
+```json
+{
+  "action": "strategy.list",
+  "input": { "market": "us", "limit": 20 }
+}
+```
+*(via `tqx_research_call`)*
+
+3. **Save configuration and submit an ordinary backtest**:
+
+```json
+{
+  "action": "strategy.backtest.submit",
+  "input": {
+    "strategyId": "0123456789abcdef01234567",
+    "requestId": "user-backtest-intent-1",
+    "expectedSourceRevision": 3,
+    "expectedConfigRevision": 3
+  }
+}
+```
+
+4. **Poll until terminal status and open the report**:
+
+Poll `strategy.backtest.get` until `status` reaches `succeeded`, then call `tqx_open_backtest_view` with `{ "type": "qube", "runId": "<run-id>" }` (or `tqx_open_factor_analysis_view` after a factor analysis succeeds).
+
+## Scope boundaries
+
+Qube MCP focuses on formal Qube research objects. It does not provide standalone market data downloads or trading account execution:
+
+- **Historical and reference data**: Use the [Data guide](/data/info) or the bundled `tqx-data` Skill for local Python queries.
+- **Trading execution**: Use [Trading MCP tools](/trading/mcp-tools) through the same MCP connection.
+- **Programmatic scripts or TypeScript apps**: Use [Qube CLI quickstart](/qube/cli/quickstart) or the [TypeScript SDK](/qube/sdk/overview).

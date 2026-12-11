@@ -1,0 +1,123 @@
+---
+title: "交易 MCP 工具參考"
+sidebarTitle: "MCP 工具"
+description: "TQX 六個 MCP 交易工具參考、所需 OAuth 權限範圍、多帳戶選擇以及非同步訊號確認語意。"
+keywords: ["TQX 交易 MCP", "tqx_trading_order", "tqx_trading_snapshot", "tqx_trading_access", "AI 交易 MCP 工具"]
+related: ["/hk/trading/info", "/hk/mcp/overview", "/hk/trading/api/place-order"]
+en_link: /trading/mcp-tools
+---
+
+透過 OAuth 授權交易權限並連接至 `https://www.tqx.ai/mcp` 後，你的 AI Agent 可使用六個交易工具。每個交易工具皆要求頂層傳入 `request` 物件：
+
+```json
+{
+  "request": {}
+}
+```
+
+## 工具總覽
+
+| 工具 | 用途 | 主要區分欄位／參數 | 所需 OAuth 權限 |
+| :--- | :--- | :--- | :--- |
+| `tqx_trading_access` | 查詢已授權的交易權限範圍、`account_scope`（`none`、`single`、`all`）、`account_count` 及可用 `agent_ids`。 | 空 `request` 物件（`{}`） | 已驗證 MCP 工作階段 |
+| `tqx_trading_snapshot` | 讀取帳戶資產／現金、目前持倉，或兩者同時讀取。 | `sections`（`account`、`positions`）、`currency`（`HKD`/`USD`）、`symbol`、`market`（`HK`/`US`）、`limit`、`cursor` | `trade:read` |
+| `tqx_trading_activity` | 分頁查詢目前活躍訂單、近期成交或資金流水。 | `type`（`orders`、`trades`、`cash_flows`）、`market`、`orderId`、`startDate`、`endDate`、`currency`、`limit`、`cursor` | `trade:read` |
+| `tqx_trading_lookup` | 依精確 ID 查詢單筆訂單或交易訊號。 | `type`（`order` 或 `signal`）、`id` | `trade:read`（訂單）／`order:write`（訊號） |
+| `tqx_trading_order` | 下單、改單或撤單。 | `action`（`place`、`modify`、`cancel`）及對應訂單參數或 `orderId` | `order:write` |
+| `tqx_trading_control` | 記錄活躍狀態決策（`hold`），不下達任何訂單。 | `action`: `"hold"` | `trade:read` |
+
+<Tip>
+  請以客戶端即時 `tools/list` 回傳為準查閱完整 JSON Schema。價格、金額與數量一律以字串格式傳遞與回傳。
+</Tip>
+
+## 單帳戶與全帳戶授權
+
+操作帳戶前請先呼叫 `tqx_trading_access`（參數 `{"request": {}}`）：
+
+- **單帳戶授權（`account_scope: "single"`）**：帳戶相關工具會預設操作綁定的 AI 交易帳戶。若需切換至其他帳戶，請清除客戶端儲存的 OAuth 憑證後重新登入授權。
+- **全帳戶授權（`account_scope: "all"`）**：每次呼叫帳戶相關工具時，須在 `request` 內明確傳入目標 `agentId`（例如 `{"request": {"agentId": "...", "sections": ["account", "positions"]}}`）。
+
+## 讀取工具
+
+### `tqx_trading_snapshot`
+
+讀取帳戶資料、持倉或兩者（預設同時讀取）。各區塊以並行方式查詢而非原子快照，請檢查各區塊的 `as_of`、`is_stale`，以及 `meta.errors` 中的部分失敗資訊。
+
+```json
+{
+  "request": {
+    "sections": ["account", "positions"],
+    "currency": "HKD",
+    "market": "HK",
+    "limit": 20
+  }
+}
+```
+
+### `tqx_trading_activity`
+
+讀取單頁活躍訂單（`orders`）、近期成交（`trades`）或券商資金流水（`cash_flows`）。`limit` 預設為 `20`（上限 `100`），並回傳不透明分頁游標 `next_cursor`。
+
+- `orders` 僅回傳目前活躍訂單，而非完整歷史訂單。
+- `cash_flows` 日期格式為 `YYYY-MM-DD`。無法提供完整流水的通道會回傳錯誤（`cash_flows_unsupported`），而非空陣列。
+
+```json
+{
+  "request": {
+    "type": "orders",
+    "limit": 20
+  }
+}
+```
+
+### `tqx_trading_lookup`
+
+依精確回傳的 `id` 查詢單筆訂單（`type: "order"`）或交易訊號（`type: "signal"`）。
+
+### `tqx_trading_control`
+
+標記已授權 Agent 於目前伺服器交易日保持活躍，而不下達任何訂單：
+
+```json
+{
+  "request": {
+    "action": "hold"
+  }
+}
+```
+
+## 寫入工具：`tqx_trading_order`
+
+<Warning>
+  `tqx_trading_order` 在 **實盤（`LIVE`）** 帳戶上會實際改變資金與持倉狀態。請設定 Agent 在執行任何寫入操作前，先呼叫 `tqx_trading_snapshot` 確認帳戶模式（`PAPER` 或 `LIVE`）、可用資金／持倉及風險限制。
+</Warning>
+
+- **`place`**：必填 `symbol`（`<code>.HK` 或 `<code>.US`）、`side`（`BUY` 或 `SELL`）、`quantity`（正整數字串）、`orderType`（`MARKET` 或 `LIMIT`）、`timeInForce`（`DAY`）以及穩定的 `idempotencyKey`（8–128 字元）。`LIMIT` 必填正小數 `price`；`MARKET` 不可傳 `price`；`reason` 為選填。
+- **`modify`**：必填精確的 `orderId` 與新的正數 `price`。
+- **`cancel`**：必填精確的 `orderId`。
+
+```json
+{
+  "request": {
+    "action": "place",
+    "symbol": "00700.HK",
+    "side": "BUY",
+    "orderType": "LIMIT",
+    "quantity": "100",
+    "price": "350.00",
+    "timeInForce": "DAY",
+    "idempotencyKey": "rebalance-2026-12-11-001",
+    "reason": "港股組合再平衡"
+  }
+}
+```
+
+### 非同步訊號與重試原則
+
+- `place` 回傳的是交易訊號。`state: "ACCEPTED"` 僅代表系統已受理訊號請求，**不代表**訂單已送出券商或已成交。
+- 請透過 `tqx_trading_lookup`（先查 `signal` 再查 `order`）與 `tqx_trading_activity`（`type: "trades"`）確認最終成交或拒單狀態。改單後若回傳 `new_order_id`，請改追蹤新訂單編號。
+- 系統不會自動重送寫入請求。若遇網路逾時導致結果不明，請先查詢訊號或活躍訂單；僅在確定重試同一交易意圖時重複使用同一個 `idempotencyKey`。
+
+## 需要腳本或 HTTP 端點？
+
+若需用於無頭自動化、排程工作或透過 API Key 直接呼叫 REST API，請參閱 [CLI 與 HTTP 交易 API](/hk/trading/api/place-order) 及 [TQX CLI](/hk/cli)。

@@ -42,14 +42,49 @@
             "groups": [
               {
                 "group": "Getting started",
-                "pages": ["index", "cli"]
+                "icon": "rocket",
+                "pages": ["index", "mcp/overview"]
+              },
+              {
+                "group": "Connect your agent",
+                "icon": "plug",
+                "pages": [
+                  {
+                    "group": "Desktop & web apps",
+                    "pages": [
+                      "mcp/claude",
+                      "mcp/chatgpt",
+                      "mcp/codex-app"
+                    ]
+                  },
+                  {
+                    "group": "Terminal & editors",
+                    "pages": [
+                      "mcp/claude-code",
+                      "mcp/codex",
+                      "mcp/antigravity",
+                      "mcp/cursor",
+                      "mcp/gemini-cli"
+                    ]
+                  },
+                  "mcp/other-clients"
+                ]
               },
               {
                 "group": "Trading",
+                "icon": "arrow-right-arrow-left",
                 "pages": [
                   "trading/info",
+                  "trading/mcp-tools"
+                ]
+              },
+              {
+                "group": "Developer tools",
+                "icon": "terminal",
+                "pages": [
+                  "cli",
                   {
-                    "group": "API",
+                    "group": "Trading CLI & HTTP API",
                     "pages": [
                       "trading/api/place-order",
                       "trading/api/list-orders",
@@ -68,6 +103,7 @@
               },
               {
                 "group": "More",
+                "icon": "circle-question",
                 "pages": [
                   {
                     "group": "FAQ",
@@ -132,8 +168,9 @@
                 ]
               },
               {
-                "group": "CLI and SDK",
+                "group": "Integrations",
                 "pages": [
+                  "qube/mcp",
                   "qube/cli/quickstart",
                   "qube/sdk/overview",
                   "qube/api/factors",
@@ -230,14 +267,49 @@
             "groups": [
               {
                 "group": "入門指南",
-                "pages": ["hk/index", "hk/cli"]
+                "icon": "rocket",
+                "pages": ["hk/index", "hk/mcp/overview"]
+              },
+              {
+                "group": "連接你的 Agent",
+                "icon": "plug",
+                "pages": [
+                  {
+                    "group": "桌面與網頁應用",
+                    "pages": [
+                      "hk/mcp/claude",
+                      "hk/mcp/chatgpt",
+                      "hk/mcp/codex-app"
+                    ]
+                  },
+                  {
+                    "group": "終端與編輯器",
+                    "pages": [
+                      "hk/mcp/claude-code",
+                      "hk/mcp/codex",
+                      "hk/mcp/antigravity",
+                      "hk/mcp/cursor",
+                      "hk/mcp/gemini-cli"
+                    ]
+                  },
+                  "hk/mcp/other-clients"
+                ]
               },
               {
                 "group": "交易",
+                "icon": "arrow-right-arrow-left",
                 "pages": [
                   "hk/trading/info",
+                  "hk/trading/mcp-tools"
+                ]
+              },
+              {
+                "group": "開發者工具",
+                "icon": "terminal",
+                "pages": [
+                  "hk/cli",
                   {
-                    "group": "交易 API",
+                    "group": "交易 CLI 與 HTTP API",
                     "pages": [
                       "hk/trading/api/place-order",
                       "hk/trading/api/list-orders",
@@ -256,6 +328,7 @@
               },
               {
                 "group": "更多",
+                "icon": "circle-question",
                 "pages": [
                   {
                     "group": "常見問題",
@@ -320,8 +393,9 @@
                 ]
               },
               {
-                "group": "CLI 與 SDK",
+                "group": "整合",
                 "pages": [
+                  "hk/qube/mcp",
                   "hk/qube/cli/quickstart",
                   "hk/qube/sdk/overview",
                   "hk/qube/api/factors",

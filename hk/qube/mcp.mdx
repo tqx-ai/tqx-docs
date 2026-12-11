@@ -1,0 +1,94 @@
+---
+title: "Qube MCP"
+sidebarTitle: "Qube MCP"
+description: "透過 TQX MCP 在任何 AI Agent 中管理 Qube 因子、策略、分析、回測、版本、參數調優與互動式報告檢視。"
+keywords: ["Qube MCP", "tqx_research_explore", "tqx_research_call", "tqx_open_backtest_view", "tqx_open_factor_analysis_view", "AI 量化研究 MCP"]
+related: ["/hk/mcp/overview", "/hk/qube", "/hk/qube/cli/quickstart", "/hk/qube/sdk/overview"]
+en_link: /qube/mcp
+---
+
+**Qube MCP** 透過 `https://www.tqx.ai/mcp` 與瀏覽器 OAuth 開放你的 Qube 投研工作區。你的 AI Agent 操作的正是 [Qube 網頁工作區](https://www.tqx.ai/qube) 中同一套因子、策略、執行記錄、版本與調優任務，無須 API Key 或安裝 CLI。
+
+請先透過 [Agent Plugin 與 MCP](/hk/mcp/overview) 連接你的 Agent 客戶端。投研權限獨立於交易帳戶綁定，僅使用投研功能時無須選擇交易帳戶。
+
+## 投研 MCP 工具
+
+Qube MCP 提供兩個核心工具用於探索與執行，外加兩個只讀檢視工具以呈現互動式報告：
+
+| 工具 | 用途 |
+| :--- | :--- |
+| `tqx_research_explore` | 不傳參數（`{}`）時回傳目前部署支援的投研動作清單；傳入 `{ "action": "<名稱>" }` 時回傳該動作精確的輸入／輸出 Schema、說明與範例。 |
+| `tqx_research_call` | 以 `{ "action": "<名稱>", "input": { ... } }` 執行清單中的動作（刪除動作須加上 `confirm: true`）。 |
+| `tqx_open_backtest_view` | 在支援 MCP Apps 的客戶端開啟策略回測摘要與互動報告卡片（`{ "type": "qube", "runId": "<run-id>" }`），同時回傳結構化 JSON 摘要。 |
+| `tqx_open_factor_analysis_view` | 開啟因子分析摘要與互動報告卡片（`{ "type": "qube", "analysisId": "<analysis-id>" }`）。 |
+
+<Note>
+  與交易工具不同，`tqx_research_call` **不使用** `request` 外層包裝，請直接在頂層傳入 `action` 與 `input`。
+</Note>
+
+## 動作分類
+
+呼叫 `tqx_research_explore({})` 可檢查目前環境實際開放的清單。投研介面涵蓋以下 57 個動作：
+
+| 分類 | 動作 |
+| :--- | :--- |
+| `factor`、`strategy` | `list`、`get`、`get_source`、`validate`、`create`、`update`、`save_source`、`delete` |
+| `factor.analysis`、`strategy.backtest` | `submit`、`get`、`list`、`search`、`cancel`、`restore` |
+| `factor.analysis.result` | `get` |
+| `backtest` | `result.get`、`chart.get` |
+| `factor.version`、`strategy.version` | `list`、`get`、`search`、`create`、`restore` |
+| `factor.snapshot` | `list`、`create` |
+| `factor.tuning`、`strategy.tuning` | `submit`、`list`、`search`、`get`、`cancel`、`rerun`、`apply` |
+
+## 所需 OAuth 權限範圍
+
+- **`research:read`**：列出、搜尋、檢視、驗證資產，以及讀取結果、圖表、版本與快照。
+- **`research:write`**：建立資產、更新設定、儲存程式碼、建立／還原版本或快照、刪除資產及套用調優結果。
+- **`research:run`**：提交、取消或重跑因子分析、策略回測與參數調優任務。
+
+## 典型操作流程
+
+所有資源 ID 皆為 API 回傳的 24 字元小寫 ObjectId。儲存程式碼、更新設定、驗證與提交執行為獨立步驟，並受程式碼修訂號與設定修訂號保護。
+
+1. **探索動作與 Schema**：
+
+```json
+{}
+```
+*（透過 `tqx_research_explore`）*
+
+2. **列出現有策略**：
+
+```json
+{
+  "action": "strategy.list",
+  "input": { "market": "us", "limit": 20 }
+}
+```
+*（透過 `tqx_research_call`）*
+
+3. **保存設定並提交一般回測**：
+
+```json
+{
+  "action": "strategy.backtest.submit",
+  "input": {
+    "strategyId": "0123456789abcdef01234567",
+    "requestId": "user-backtest-intent-1",
+    "expectedSourceRevision": 3,
+    "expectedConfigRevision": 3
+  }
+}
+```
+
+4. **輪詢至完成並開啟報告**：
+
+輪詢 `strategy.backtest.get` 直至 `status` 為 `succeeded`，再呼叫 `tqx_open_backtest_view`（參數 `{ "type": "qube", "runId": "<run-id>" }`）；因子分析完成後則呼叫 `tqx_open_factor_analysis_view`。
+
+## 能力邊界
+
+Qube MCP 專注於正式的 Qube 投研資產，不包含獨立的行情數據下載或交易帳戶操作：
+
+- **歷史與參考數據**：請參閱 [數據指南](/hk/data/info) 或使用插件內建的 `tqx-data` Skill 進行本機 Python 查詢。
+- **交易執行**：在同一個 MCP 連線中使用 [交易 MCP 工具](/hk/trading/mcp-tools)。
+- **腳本自動化或 TypeScript 應用程式**：請參閱 [Qube CLI 快速開始](/hk/qube/cli/quickstart) 或 [TypeScript SDK](/hk/qube/sdk/overview)。

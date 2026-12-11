@@ -1,0 +1,155 @@
+---
+title: "Connect TQX to Claude Code"
+sidebarTitle: "Claude Code"
+icon: "/images/icons/claude-code.svg"
+description: "Connect Claude Code to TQX with a one-line prompt or terminal command, then sign in with your TQX account."
+keywords: ["TQX Claude Code", "Claude Code MCP", "TQX Agent Plugin", "claude mcp add", "AI trading Claude Code"]
+related: ["/mcp/overview", "/mcp/claude", "/trading/mcp-tools", "/qube/mcp"]
+zh-Hant_link: /hk/mcp/claude-code
+---
+
+Use TQX from **Claude Code** to run Qube factor and strategy research and manage authorized trading accounts. Paste the prompt below (or run two short commands) and sign in with your TQX account—no API key needed.
+
+## Quick install with a prompt
+
+Copy and paste this prompt into Claude Code. Claude will register the TQX MCP server, launch browser OAuth, and verify the authenticated connection:
+
+```text wrap
+Connect Claude Code to TQX MCP. Name the connection tqx, use Streamable HTTP, and sign in with my TQX account through browser OAuth. No API key is required.
+
+Server URL: https://www.tqx.ai/mcp
+Setup guide: https://www.tqx.ai/mcp/setup.md
+
+Reuse an existing connection if available. Otherwise run `claude mcp add --transport http --scope user tqx https://www.tqx.ai/mcp` and then `claude mcp login tqx` with browser launch enabled. Wait for me to complete OAuth, then verify access by calling `tqx_research_explore` with `{}`.
+```
+
+## Manual installation
+
+Choose either the recommended direct MCP setup (which automatically loads remote TQX Skills) or the Claude plugin marketplace install.
+
+<Tabs>
+  <Tab title="MCP command (recommended)">
+    `claude mcp add` persists across sessions, starts browser OAuth directly, and receives remote TQX Skills from `https://www.tqx.ai/mcp`.
+
+    <Steps>
+      <Step title="Register the TQX MCP server">
+        Run this command in your terminal:
+
+        ```bash
+        claude mcp add --transport http --scope user tqx https://www.tqx.ai/mcp
+        ```
+      </Step>
+      <Step title="Sign in with browser OAuth">
+        Run the login command so Claude Code opens the TQX OAuth page in your browser:
+
+        ```bash
+        claude mcp login tqx
+        ```
+
+        Alternatively, inside the Claude Code terminal UI, run `/mcp`, select **tqx**, and follow the authentication prompt.
+
+        <Note>
+          Do not skip login even if `claude mcp list` shows `Connected`. Tool discovery on `https://www.tqx.ai/mcp` is public, so `Connected` alone does not confirm authorization.
+        </Note>
+      </Step>
+      <Step title="Approve scopes in your browser">
+        Sign in to your TQX account, select the research and/or trading scopes you want to grant, and choose your trading account binding if enabling trading.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Plugin marketplace">
+    Install the bundled `tqx-agent-plugin` (MCP connection plus local TQX Skills) in Claude Code 2.1.275 or later:
+
+    <Steps>
+      <Step title="Install the plugin">
+        Inside Claude Code, run:
+
+        ```text
+        /plugin install tqx-agent-plugin --marketplace tqx-ai/tqx-ts
+        ```
+
+        Or run these commands from your shell:
+
+        ```bash
+        claude plugin marketplace add tqx-ai/tqx-ts
+        claude plugin install tqx-agent-plugin@tqx-plugins
+        ```
+      </Step>
+      <Step title="Authenticate via /mcp">
+        Inside Claude Code, run `/mcp`, select **TQX**, and complete the browser OAuth flow.
+      </Step>
+      <Step title="Run tqx-setup">
+        Ask Claude to run the `tqx-setup` skill to confirm tools and authorization.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Local plugin ZIP">
+    If you prefer a local copy of the hosted Claude plugin archive pre-configured for `https://www.tqx.ai/mcp`:
+
+    <Steps>
+      <Step title="Download and extract the plugin">
+        ```bash
+        curl -fsSL https://www.tqx.ai/mcp/plugins/claude.zip -o tqx-claude.zip
+        unzip -q tqx-claude.zip -d tqx-claude-plugin
+        ```
+      </Step>
+      <Step title="Launch Claude Code with the plugin directory">
+        ```bash
+        claude --plugin-dir ./tqx-claude-plugin
+        ```
+
+        `--plugin-dir` loads the plugin for the current session. Reuse the same flag when starting later sessions.
+      </Step>
+      <Step title="Complete OAuth">
+        In the session, run `/mcp` to authenticate, then run `tqx-setup` to verify.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Verify the connection
+
+If your current Claude Code session does not list the newly added tools immediately, start a new session and send a read-only check:
+
+```text
+Verify my TQX MCP connection by calling tqx_research_explore with {} and tqx_trading_access with {"request": {}}.
+```
+
+A successful response confirms both transport and OAuth authorization.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="OAuth fails with a CIMD metadata error (fallback to DCR)">
+    Try the default OAuth flow first. If browser authorization fails with `invalid_client_metadata`, `CIMD must return JSON`, or `CIMD fetch failed`, register a client using Dynamic Client Registration (DCR):
+
+    1. Fetch `https://www.tqx.ai/.well-known/oauth-protected-resource` to read `authorization_servers[0]`, then fetch `<issuer>/.well-known/oauth-authorization-server` to locate `registration_endpoint`.
+    2. `POST` to `registration_endpoint` with:
+
+    ```json
+    {
+      "client_name": "Claude Code",
+      "redirect_uris": ["http://localhost/callback", "http://127.0.0.1/callback"],
+      "token_endpoint_auth_method": "none"
+    }
+    ```
+
+    3. Re-add the server with the returned `client_id` (a `dcr_...` value) and sign in again:
+
+    ```bash
+    claude mcp remove tqx -s user
+    claude mcp add --transport http --scope user --client-id '<dcr_client_id>' tqx https://www.tqx.ai/mcp
+    claude mcp login tqx
+    ```
+  </Accordion>
+
+  <Accordion title="Running over SSH or without a local browser">
+    Use `claude mcp login tqx --no-browser` only in remote, SSH, or headless environments where Claude Code cannot open a browser directly. Open the printed authorization URL manually in your browser to finish consent.
+  </Accordion>
+
+  <Accordion title="Switching the bound trading account">
+    For single-account authorizations, refreshing a token or reconnecting does not change the bound AI trading account. Clear the stored OAuth session in Claude Code, run `claude mcp login tqx` again, and pick the new trading account (or **All trading accounts**) on the consent page.
+  </Accordion>
+</AccordionGroup>

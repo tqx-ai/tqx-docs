@@ -1,0 +1,84 @@
+---
+title: "在 Antigravity 連接 TQX"
+sidebarTitle: "Antigravity"
+icon: "/images/icons/antigravity.png"
+description: "透過提示詞、CLI 或工作區資料夾在 Antigravity 安裝 TQX 插件，並以你的 TQX 帳戶登入。"
+keywords: ["TQX Antigravity", "Antigravity 插件", "agy plugin install", "TQX MCP Antigravity", "AI 交易 Antigravity"]
+related: ["/hk/mcp/overview", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/antigravity
+---
+
+在 **Antigravity** 連接 TQX，進行 Qube 投研、行情數據設定與授權交易。貼上下方提示詞或安裝 TQX 插件包，再登入你的 TQX 帳戶即可，無須 API Key。
+
+## 一句提示詞快速安裝
+
+複製以下提示詞並貼到 Antigravity，系統會下載官方插件壓縮檔、完成安裝並引導你進行 OAuth 登入：
+
+```text wrap
+請從 https://www.tqx.ai/mcp/plugins/antigravity.zip 安裝 Antigravity 專用的 TQX Agent Plugin（設定指南：https://www.tqx.ai/mcp/setup.md）。
+
+解壓縮後請用 `agy plugin install` 安裝（若無 CLI 則放入工作區的 `.agents/plugins/` 目錄），接著透過瀏覽器 OAuth 連接我的 TQX 帳戶（不需要 API Key），完成後呼叫 `tqx_research_explore`（參數 `{}`）驗證授權。
+```
+
+## 手動安裝
+
+<Tabs>
+  <Tab title="Antigravity CLI（推薦）">
+    <Steps>
+      <Step title="下載並解壓縮插件 ZIP">
+        下載 [tqx-antigravity.zip](https://www.tqx.ai/mcp/plugins/antigravity.zip) 並解壓縮：
+
+        ```bash
+        curl -fsSL https://www.tqx.ai/mcp/plugins/antigravity.zip -o tqx-antigravity.zip
+        unzip -q tqx-antigravity.zip -d tqx-antigravity-plugin
+        ```
+      </Step>
+      <Step title="安裝本機插件">
+        執行 Antigravity CLI 註冊解壓縮後的插件目錄：
+
+        ```bash
+        agy plugin install ./tqx-antigravity-plugin
+        ```
+      </Step>
+      <Step title="完成瀏覽器 OAuth">
+        在 Antigravity 開啟 TQX 連線，透過瀏覽器登入你的 TQX 帳戶並批准所需的投研與交易權限。
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="工作區資料夾（Antigravity 應用程式）">
+    <Steps>
+      <Step title="下載並解壓縮插件 ZIP">
+        下載 [tqx-antigravity.zip](https://www.tqx.ai/mcp/plugins/antigravity.zip) 並解壓縮至資料夾（例如 `tqx-antigravity-plugin`）。
+      </Step>
+      <Step title="放入工作區目錄">
+        將解壓縮後的插件資料夾移至工作區根目錄的 `.agents/plugins/` 下（例如 `.agents/plugins/tqx-antigravity-plugin`）。
+      </Step>
+      <Step title="連接並授權">
+        在 Antigravity 啟用 TQX 插件並啟動連線，於瀏覽器完成 TQX 帳戶的 OAuth 授權。更多插件管理細節可參閱 [Antigravity 插件指南](https://antigravity.google/docs/plugins.md)。
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## 驗證連線
+
+剛安裝完插件時建議開啟新對話，然後傳送：
+
+```text
+請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）驗證我的 TQX MCP 連線。
+```
+
+成功回應即表示 OAuth 授權生效，並可確認可用的投研權限與交易帳戶。
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="看得到工具列表，但呼叫時回報未授權">
+    `https://www.tqx.ai/mcp` 的工具探索屬於公開介面。請在 Antigravity 的 Plugins Manager 或 TQX 連接器中完成瀏覽器 OAuth 授權，再重新驗證。
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    若先前授權了單一交易帳戶並希望更換，請在 Antigravity 的 Plugins Manager 中登出或移除已儲存的 TQX 憑證，再重新連接並於授權頁選擇目標帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

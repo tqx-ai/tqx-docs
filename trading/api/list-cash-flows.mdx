@@ -6,6 +6,10 @@ zh-Hant_link: /hk/trading/api/list-cash-flows
 
 Returns the broker's cash ledger for the authenticated account: trade settlements, fees, FX, deposits, and withdrawals. Use it to trace how each currency's cash balance changed.
 
+<Info>
+  Using [Agent Plugin & MCP](/mcp/overview)? Call `tqx_trading_activity` with `type: "cash_flows"` — see [Trading MCP tools](/trading/mcp-tools).
+</Info>
+
 Each row keeps the broker's native currency and a signed amount. Amounts are never converted to another currency.
 
 ## Supported channels

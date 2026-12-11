@@ -1,0 +1,101 @@
+---
+title: "連接你的 AI Agent"
+sidebarTitle: "快速開始"
+description: "選擇你使用的 AI 應用，連接至 TQX 並以你的 TQX 帳戶登入，即可開始進行 Qube 投研與交易。"
+keywords: ["TQX", "連接 AI Agent", "TQX MCP", "TQX Agent Plugin", "Claude 交易", "ChatGPT 交易", "Cursor 交易"]
+related: ["/hk/mcp/claude", "/hk/mcp/claude-code", "/hk/mcp/chatgpt", "/hk/trading/info", "/hk/qube"]
+en_link: /mcp/overview
+---
+
+把你常用的 AI 應用連接至 TQX，讓它幫你在 Qube 研究因子與策略、查看帳戶持倉，並在你批准的權限範圍內執行交易。
+
+在下方選擇你使用的應用，每份指南都提供對應的安裝步驟，只需在瀏覽器登入你的 TQX 帳戶即可開始，無須設定 API Key 或安裝命令列工具。
+
+## 選擇你的應用
+
+### 桌面與網頁應用
+
+適合習慣在介面中點擊設定或上傳檔案的使用者。
+
+<Columns cols={3}>
+  <Card title="Claude Desktop 與網頁版" icon="/images/icons/claude.svg" href="/hk/mcp/claude">
+    在 Claude Desktop 或 Claude.ai 進行投研、回測與交易。
+  </Card>
+  <Card title="ChatGPT" icon="/images/icons/chatgpt.svg" href="/hk/mcp/chatgpt">
+    直接在 ChatGPT Work 內進行投研、回測與交易。
+  </Card>
+  <Card title="Codex App" icon="/images/icons/codex-app.svg" href="/hk/mcp/codex-app">
+    在 Codex 桌面應用程式直接執行 Qube 投研與交易。
+  </Card>
+</Columns>
+
+### 終端與編輯器
+
+適合在終端機或程式碼編輯器工作的開發者，複製一句提示詞或指令即可完成連接。
+
+<Columns cols={3}>
+  <Card title="Claude Code" icon="/images/icons/claude-code.svg" href="/hk/mcp/claude-code">
+    在 Claude Code 執行 TQX 投研與交易工具。
+  </Card>
+  <Card title="Codex CLI" icon="/images/icons/codex.svg" href="/hk/mcp/codex">
+    在 Codex CLI 執行 TQX 投研與交易工具。
+  </Card>
+  <Card title="Antigravity" icon="/images/icons/antigravity.png" href="/hk/mcp/antigravity">
+    在 Antigravity 連接內建指南的 TQX 工具。
+  </Card>
+  <Card title="Cursor" icon="/images/icons/cursor.svg" href="/hk/mcp/cursor">
+    在 Cursor 連接 TQX 進行投研、回測與交易流程。
+  </Card>
+  <Card title="Gemini CLI" icon="/images/icons/gemini-cli.svg" href="/hk/mcp/gemini-cli">
+    在 Gemini CLI 執行 TQX 投研與交易工具。
+  </Card>
+</Columns>
+
+### 使用其他 AI 應用？
+
+<Card title="其他 MCP 客戶端" icon="plug" href="/hk/mcp/other-clients">
+  連接任何支援遠端 MCP 連線的其他 AI 應用、編輯器或個人助理。
+</Card>
+
+## 連接後可以做什麼
+
+- **在 Qube 做投研**：建立與修改港股或美股因子與策略、執行回測、比較版本、調優參數，並檢視互動式績效報告。
+- **查看與操作交易帳戶**：查詢餘額、持倉、活躍訂單、成交記錄與資金流水、記錄 `hold` 狀態，或在授權範圍內下單、改單與撤單。
+- **設定行情數據**：引導你在本機 Python 環境使用 [`tqx-data`](/hk/data/local-package) 查詢港股與美股數據。
+
+## 權限完全由你掌控
+
+在瀏覽器登入 TQX 授權頁時，你可以自由決定要開放哪些權限：
+
+- **僅限投研**：操作 Qube 因子、策略與回測，無須綁定任何交易帳戶。
+- **只讀交易帳戶**：查看餘額、持倉、訂單與成交記錄，不開放下單權限。
+- **完整交易權限**：允許 Agent 在指定的單一 **仿真**／**實盤** 帳戶或 **所有交易帳戶** 內下單、改單與撤單。
+
+<Note>
+  日後想切換到另一個交易帳戶？只需在你的應用中先中斷或登出 TQX，再重新連接並於登入頁選擇新帳戶即可。
+</Note>
+
+## 技術細節
+
+<Accordion title="伺服器網址、插件下載與協定資訊">
+  一般使用者無須直接操作以下資訊，依上方對應應用的指南即可完成設定。
+
+  - **遠端 MCP 伺服器網址**：`https://www.tqx.ai/mcp`（Streamable HTTP + 瀏覽器 OAuth）
+  - **官方插件壓縮檔下載**（已預先設定 `https://www.tqx.ai/mcp`，內建 `tqx-setup`、`tqx-trading`、`tqx-research`、`tqx-data` 四個 Skills）：
+    - Claude：[claude.zip](https://www.tqx.ai/mcp/plugins/claude.zip)
+    - Antigravity：[antigravity.zip](https://www.tqx.ai/mcp/plugins/antigravity.zip)
+    - ChatGPT Work：[chatgpt.zip](https://www.tqx.ai/mcp/plugins/chatgpt.zip)
+  - **遠端 Skills**：直接透過 `https://www.tqx.ai/mcp` 連線的客戶端，若支援 `io.modelcontextprotocol/skills`，會自動從伺服器取得 TQX Skills。
+  - **無頭腳本與 CI**：若環境無法開啟瀏覽器登入，請改用需要 API Key 的 [TQX CLI](/hk/cli) 或 [CLI 與 HTTP 交易 API](/hk/trading/api/place-order)。
+</Accordion>
+
+## 下一步
+
+<Columns cols={2}>
+  <Card title="開始交易" icon="arrow-right-arrow-left" href="/hk/trading/info">
+    設定帳戶權限與風險限制，了解交易工具操作方式。
+  </Card>
+  <Card title="探索 Qube" icon="flask" href="/hk/qube">
+    了解 Qube 因子、策略、回測與版本管理流程。
+  </Card>
+</Columns>

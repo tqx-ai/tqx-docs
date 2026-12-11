@@ -2,11 +2,15 @@
 title: TQX CLI
 description: "Install the TQX CLI, authenticate securely, and choose Qube research or Trading commands for your workflow."
 sidebarTitle: CLI
-related: ["/qube/cli/quickstart", "/trading/info", "/qube/sdk/overview"]
+related: ["/mcp/overview", "/qube/cli/quickstart", "/trading/info", "/qube/sdk/overview"]
 zh-Hant_link: /hk/cli
 ---
 
-TQX CLI lets an AI coding agent connect research and trading in one workflow. The agent uses `tqx research` for Qube factors and strategies, and `tqx trading` to query connected accounts and execute trading decisions within its permissions and risk limits.
+<Tip>
+  Connecting Claude, Antigravity, ChatGPT, Codex, or another OAuth-capable MCP client? Start with [Agent Plugin & MCP](/mcp/overview) instead—no API key or CLI install is required. TQX CLI remains supported for scripts, scheduled jobs, CI, and terminal workflows.
+</Tip>
+
+TQX CLI lets you or an automated script connect Qube research and trading from a terminal using an API key. Use `tqx research` for Qube factors and strategies, and `tqx trading` to query connected accounts and execute trading decisions within configured permissions and risk limits.
 
 ## Let your agent install for you
 
@@ -87,3 +91,14 @@ The [Qube CLI quickstart](/qube/cli/quickstart) covers research. The [Trading gu
   make a backtest successful merely because the request was accepted. Read the
   run status and result before interpreting it.
 </Info>
+
+## Migrate from CLI to MCP
+
+[Agent Plugin & MCP](/mcp/overview) provides the Qube Research and Trading capabilities available in TQX CLI using browser OAuth instead of a stored API key. After verifying your MCP connection and moving any scripts or scheduled tasks that still rely on the CLI, you can optionally remove it:
+
+| Installation | Removal |
+| :--- | :--- |
+| npm (global) | `npm uninstall --global @tqx-ai/cli` |
+| pnpm (global) | `pnpm remove --global @tqx-ai/cli` |
+| Bun (global) | `bun remove --global @tqx-ai/cli` |
+| Standalone release binary | Remove the `tqx` (or `tqx.exe`) binary from your `PATH`. |

@@ -1,0 +1,97 @@
+---
+title: "在 Gemini CLI 連接 TQX"
+sidebarTitle: "Gemini CLI"
+icon: "/images/icons/gemini-cli.svg"
+description: "透過一句提示詞或 gemini mcp add 將 Gemini CLI 連接至 TQX，並以你的 TQX 帳戶登入。"
+keywords: ["TQX Gemini CLI", "Gemini CLI MCP", "gemini mcp add", "Streamable HTTP MCP Gemini", "AI 交易 Gemini CLI"]
+related: ["/hk/mcp/overview", "/hk/mcp/antigravity", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/gemini-cli
+---
+
+在 **Gemini CLI** 直接使用 TQX 進行 Qube 投研並操作已授權的交易帳戶。貼上下方提示詞（或執行兩行指令）並登入你的 TQX 帳戶即可，無須 API Key。
+
+## 一句提示詞快速安裝
+
+複製以下提示詞並貼到 Gemini CLI，Gemini 會註冊 TQX MCP 伺服器並引導你執行 `/mcp auth tqx`：
+
+```text wrap
+請將 Gemini CLI 連接到 TQX MCP。伺服器名稱設為 tqx，使用 Streamable HTTP，並透過瀏覽器 OAuth 完成登入（不需要 API Key）。
+
+伺服器網址：https://www.tqx.ai/mcp
+設定指南：https://www.tqx.ai/mcp/setup.md
+
+若尚未設定 `tqx`，請執行 `gemini mcp add --transport http --scope user tqx https://www.tqx.ai/mcp`。接著提示我執行 `/mcp auth tqx` 完成瀏覽器 OAuth，並在授權後呼叫 `tqx_research_explore`（參數 `{}`）驗證授權。
+```
+
+## 手動安裝
+
+<Tabs>
+  <Tab title="CLI 指令（推薦）">
+    <Steps>
+      <Step title="新增 TQX MCP 伺服器">
+        在終端機以 Streamable HTTP 註冊 TQX：
+
+        ```bash
+        gemini mcp add --transport http --scope user tqx https://www.tqx.ai/mcp
+        ```
+
+        如果只想儲存在目前工作區的 `.gemini/settings.json`，可將 `--scope user` 改為 `--scope project`。
+      </Step>
+      <Step title="啟動 Gemini CLI 並執行 OAuth 授權">
+        啟動（或重啟）`gemini`，在互動工作階段內執行：
+
+        ```text
+        /mcp auth tqx
+        ```
+
+        依照開啟的瀏覽器視窗或終端連結登入 TQX 帳戶，批准所需的投研與／或交易權限範圍；若啟用交易，請選擇要綁定的交易帳戶。
+      </Step>
+      <Step title="確認伺服器已載入">
+        在 Gemini CLI 內執行 `/mcp list` 確認 `tqx` 已連線。
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="手動編輯 settings.json">
+    <Steps>
+      <Step title="編輯 ~/.gemini/settings.json">
+        在 `~/.gemini/settings.json`（或工作區的 `.gemini/settings.json`）的 `mcpServers` 中新增 `tqx`：
+
+        ```json
+        {
+          "mcpServers": {
+            "tqx": {
+              "httpUrl": "https://www.tqx.ai/mcp"
+            }
+          }
+        }
+        ```
+      </Step>
+      <Step title="重啟 Gemini CLI 並完成授權">
+        重新啟動 `gemini` 並執行 `/mcp auth tqx` 完成瀏覽器 OAuth。
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## 驗證連線
+
+完成 OAuth 後，在 Gemini CLI 傳送只讀檢查：
+
+```text
+請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）驗證我的 TQX MCP 連線。
+```
+
+由於 `https://www.tqx.ai/mcp` 的工具探索屬於公開介面，需以已授權的工具呼叫結果（而非僅看 `/mcp list`）確認授權成功。
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="/mcp list 看得到工具，但呼叫回報未授權">
+    請在 Gemini CLI 內執行 `/mcp auth tqx`，於瀏覽器完成 TQX OAuth 授權同意後再重新執行驗證提示詞。
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    重新整理 Token 不會更改單帳戶綁定。請清除 `tqx` 已儲存的 OAuth 憑證（位於 `~/.gemini/mcp-oauth-tokens.json` 或透過客戶端憑證重設），再重新執行 `/mcp auth tqx` 並於授權頁選擇目標帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

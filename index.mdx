@@ -1,37 +1,30 @@
 ---
 title: TQX documentation
 sidebarTitle: Overview
-description: "Choose the right TQX entry point for product guides, AI-assisted research in Qube, market data APIs, and trading workflows."
-keywords: ["TQX", "Qube", "quantitative research", "market data", "trading"]
-related: ["/qube", "/data/info", "/cli"]
+description: "Connect your AI agent to TQX, run quantitative research in Qube, query market data, and trade."
+keywords: ["TQX", "Qube", "AI agent", "MCP", "quantitative research", "market data", "trading"]
+related: ["/mcp/overview", "/qube", "/data/info", "/trading/info"]
 zh-Hant_link: /hk/index
 ---
 
-TQX connects AI quantitative research, market data, and trading. You set goals, account permissions, and risk limits; an AI agent can use TQX CLI to research, evaluate strategies, make trading decisions, and execute them within that scope.
+TQX connects AI quantitative research, market data, and trading. You set goals, account permissions, and risk limits; your AI agent connects to TQX to research, evaluate strategies, make trading decisions, and execute them within that scope.
 
 <Columns cols={3}>
-  <Card title="Guides" icon="book-open" href="/cli">
-    Learn the common TQX workflows, install the CLI, connect an account, and find support.
+  <Card title="Connect your agent" icon="plug" href="/mcp/overview">
+    Use TQX from Claude, ChatGPT, Codex, Antigravity, Cursor, or Gemini—just pick your app and sign in with your TQX account.
   </Card>
 
-<Card title="Qube" icon="sparkles" href="/qube">
-  Research factors and strategies with an AI workspace, data Skills, backtests,
-  versions, and tuning.
-</Card>
+  <Card title="Qube" icon="sparkles" href="/qube">
+    Research factors and strategies with an AI workspace, data Skills, backtests, versions, and tuning.
+  </Card>
 
   <Card title="Data" icon="database" href="/data/info">
     Access data in Qube or use the local Python `tqx-data` package. Choose the API reference for your environment.
   </Card>
 </Columns>
 
-## Choose your starting point
-
-- **Research**: Start with [Qube](/qube) to explore data, research factors and strategies, and review analyses or backtests.
-- **Data**: Choose the [Qube runtime](/data/qube-runtime) or [local package](/data/local-package), then find your [data API](/data/info).
-- **Trading**: Start with the [trading guide](/trading/info). Follow the [CLI guide](/cli) to install `tqx` and authenticate.
-
 ## What each module covers
 
-- **Guides** explain product-wide setup, CLI access, trading, FAQs, and support.
-- **Qube** explains the research workspace and its web, CLI, and SDK interfaces.
+- **Guides** cover connecting your AI agent, trading workflows, CLI and HTTP API references, FAQs, and support.
+- **Qube** explains the research workspace and its web, MCP, CLI, and TypeScript SDK integrations.
 - **Data** documents the `tqx_data` methods and fields available in each environment.

@@ -1,36 +1,30 @@
 ---
-title: TQX 文件
+title: TQX 文件中心
 sidebarTitle: 總覽
-description: 選擇適合你的 TQX 入口，了解產品指南、Qube AI 投研、行情數據 API 及交易流程。
-keywords: ["TQX", "Qube", "量化研究", "市場數據", "交易"]
+description: 連接你的 AI Agent 至 TQX，了解 Qube AI 投研、行情數據 API 及交易流程。
+keywords: ["TQX", "Qube", "AI Agent", "MCP", "量化研究", "市場數據", "交易"]
 en_link: /
-related: ["/hk/qube", "/hk/data/info", "/hk/cli"]
+related: ["/hk/mcp/overview", "/hk/qube", "/hk/data/info", "/hk/trading/info"]
 ---
 
-TQX 串連 AI 量化研究、市場數據和交易。你設定目標、帳戶權限和風險限制，AI Agent 可透過 TQX CLI 自主研究、評估策略、作出交易決策，並在授權範圍內執行。
+TQX 串連 AI 量化研究、市場數據和交易。你設定目標、帳戶權限和風險限制，AI Agent 連接至 TQX 後即可自主研究、評估策略、作出交易決策，並在授權範圍內執行。
 
 <Columns cols={3}>
-  <Card title="指南" icon="book-open" href="/hk/cli">
-    了解 TQX 的常用流程、安裝 CLI、連接帳戶及取得支援。
+  <Card title="連接你的 Agent" icon="plug" href="/hk/mcp/overview">
+    在 Claude、ChatGPT、Codex、Antigravity、Cursor 或 Gemini 使用 TQX，選擇你的應用並登入 TQX 帳戶即可。
   </Card>
 
-<Card title="Qube" icon="sparkles" href="/hk/qube">
-  使用 AI 工作區、數據 Skill、回測、版本和調優研究因子與策略。
-</Card>
+  <Card title="Qube" icon="sparkles" href="/hk/qube">
+    使用 AI 工作區、數據 Skill、回測、版本和調優研究因子與策略。
+  </Card>
 
   <Card title="數據" icon="database" href="/hk/data/info">
     在 Qube 中存取數據，或使用本機 Python `tqx-data` 套件，並查閱對應環境的 API 參考。
   </Card>
 </Columns>
 
-## 選擇開始方式
-
-- **投研**：從 [Qube](/hk/qube) 開始，查詢數據、研究因子與策略，並檢查分析或回測結果。
-- **數據**：先選擇 [Qube 執行環境](/hk/data/qube-runtime) 或 [本機套件](/hk/data/local-package)，再查閱 [數據 API](/hk/data/info)。
-- **交易**：從 [交易指南](/hk/trading/info) 開始，透過 [CLI 指南](/hk/cli) 安裝 `tqx` 及完成驗證。
-
 ## 各模組涵蓋內容
 
-- **指南**：產品設定、CLI、交易、常見問題和支援。
-- **Qube**：研究工作區，以及網頁、CLI 和 SDK 介面。
+- **指南**：連接 AI Agent、交易流程、CLI 與 HTTP API 參考、常見問題和支援。
+- **Qube**：研究工作區，以及網頁、MCP、CLI 和 TypeScript SDK 整合。
 - **數據**：不同執行環境中的 `tqx_data` 方法和欄位。

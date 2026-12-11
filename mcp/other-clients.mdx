@@ -1,0 +1,72 @@
+---
+title: "Connect TQX to other MCP clients"
+sidebarTitle: "Other MCP clients"
+description: "Connect any MCP client that supports Streamable HTTP and OAuth discovery to the TQX MCP server at https://www.tqx.ai/mcp."
+keywords: ["TQX MCP server", "Streamable HTTP MCP", "MCP OAuth", "Remote MCP trading", "Remote Skills MCP"]
+related: ["/mcp/overview", "/trading/mcp-tools", "/qube/mcp", "/cli"]
+zh-Hant_link: /hk/mcp/other-clients
+---
+
+Any AI client that supports **Streamable HTTP** transport and **MCP OAuth discovery and client registration** can connect directly to the TQX MCP server.
+
+## Connection details
+
+| Setting | Value |
+| :--- | :--- |
+| **Server name** | `tqx` |
+| **Server URL** | `https://www.tqx.ai/mcp` |
+| **Transport** | Streamable HTTP |
+| **Authentication** | OAuth 2.1 in the browser (no API key required) |
+| **Machine-readable setup guide** | `https://www.tqx.ai/mcp/setup.md` |
+
+## Quick install with a prompt
+
+If your client can configure MCP servers from chat, paste this prompt:
+
+```text wrap
+Connect this client to TQX MCP. Name the connection tqx, use Streamable HTTP, and sign in with my TQX account through browser OAuth. No API key is required.
+
+Server URL: https://www.tqx.ai/mcp
+Setup guide: https://www.tqx.ai/mcp/setup.md
+
+Reuse an existing connection if available. Otherwise add the connection using this client's supported MCP setup method and start browser OAuth. Wait for me to complete consent, then verify access by calling `tqx_research_explore` with `{}`.
+```
+
+## Manual setup
+
+<Steps>
+  <Step title="Open remote MCP or connector settings">
+    Navigate to your client's MCP server or custom connector configuration screen.
+  </Step>
+  <Step title="Add the Streamable HTTP server">
+    Enter `tqx` as the server name and `https://www.tqx.ai/mcp` as the Streamable HTTP endpoint. Leave OAuth registration on **Auto** (or CIMD first, falling back to DCR).
+  </Step>
+  <Step title="Complete OAuth sign-in">
+    Start authorization so your browser opens the TQX consent page. Sign in, review the requested scopes, and choose a single trading account or **All trading accounts** if you are granting trading permissions.
+  </Step>
+  <Step title="Verify with an authenticated tool call">
+    Ask your agent to call `tqx_research_explore` with `{}` or `tqx_trading_access` with `{"request": {}}`. Because tool discovery is public, a visible tool list alone does not confirm authorization.
+  </Step>
+</Steps>
+
+## Remote Skills over MCP
+
+When you connect directly via `https://www.tqx.ai/mcp` without a local Agent Plugin bundle, the server automatically advertises the official MCP Skills extension (`io.modelcontextprotocol/skills`). Compatible clients can discover and load `tqx-setup`, `tqx-trading`, `tqx-research`, and `tqx-data` on demand after OAuth authentication. Clients that do not support the Skills extension ignore this capability and still have full access to all MCP tools.
+
+## Client limitations
+
+<Warning>
+  TQX MCP does not accept static API keys in `X-API-Key` headers. If your client only supports local `stdio` servers or requires a manually pasted API key for remote servers, use one of the native Streamable HTTP + OAuth clients listed in [Agent Plugin & MCP](/mcp/overview), or use [TQX CLI](/cli) for script and terminal workflows.
+</Warning>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="403 or metadata error during OAuth registration">
+    If your client fails to retrieve or validate public client metadata (CIMD), switch the client's OAuth registration mode from **CIMD** to **Dynamic Client Registration (DCR)** and start authorization again. Never paste tokens or callback URLs into chat.
+  </Accordion>
+
+  <Accordion title="Switching the bound trading account">
+    For single-account authorizations, refreshing a token or reconnecting does not change the bound AI trading account. Remove the client's stored TQX OAuth credentials and start a fresh OAuth sign-in to pick a different account or **All trading accounts**.
+  </Accordion>
+</AccordionGroup>

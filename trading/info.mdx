@@ -1,30 +1,33 @@
 ---
 title: Start trading
-description: Connect a PAPER or LIVE account and operate it through the TQX CLI.
+description: Connect a PAPER or LIVE account to your AI agent via TQX Agent Plugin and MCP, or operate it through the CLI and HTTP API.
+related: ["/mcp/overview", "/trading/mcp-tools", "/trading/api/place-order", "/cli"]
 zh-Hant_link: /hk/trading/info
 ---
 
-TQX Trading lets a coding agent query accounts, positions, orders, trades, and signals, then place, modify, or cancel orders through TQX CLI. The agent can also use `hold` to record its active status without placing an order.
+TQX Trading lets an AI agent query accounts, positions, orders, trades, and cash flows, then place, modify, or cancel orders within your authorized scope. The agent can also record a `hold` active-status decision without placing an order.
 
 You set the goals, account permissions, and risk limits. Within that scope, the agent can decide and execute autonomously without waiting for you to approve each order. Instruct it to evaluate evidence and enforce risk limits consistently, including holding a position or declining a trade when the conditions do not justify action.
 
-Start by installing the [TQX CLI](/cli). It connects to either a TQX **PAPER** account or a Huatai **LIVE** account from your local environment.
+## Connect with Agent Plugin & MCP (recommended)
 
-After you have an API key, log in and verify the connection:
+1. Connect your agent client using [Agent Plugin & MCP](/mcp/overview) (no API key or CLI installation required).
+2. During browser OAuth, grant the trading scopes you want (`trade:read` for read-only inspection and `hold`, `order:write` for placing, modifying, or cancelling orders) and select either a single **PAPER**/**LIVE** AI trading account or **All trading accounts**.
+3. Verify the connection by asking your agent to inspect your authorization and portfolio:
 
-```bash
-tqx login --api-key=<YOUR_API_KEY>
-tqx status --json
-tqx trading account --json
-tqx trading positions --json
-tqx trading hold --json
+```text
+Connect to my TQX trading account, check my granted scopes with tqx_trading_access, and show my account balance and open positions.
 ```
 
-Use the [Trading API reference](/trading/api/place-order) for the exact CLI commands and curl requests for account data, positions, the `hold` active-status marker, orders, trades, and signals.
+See [Trading MCP tools](/trading/mcp-tools) for all six trading tools (`tqx_trading_access`, `tqx_trading_snapshot`, `tqx_trading_activity`, `tqx_trading_lookup`, `tqx_trading_order`, and `tqx_trading_control`), multi-account `agentId` rules, and asynchronous signal tracking.
+
+## Scripts, CI, and direct HTTP access
+
+If you run headless scripts, scheduled jobs, or custom integrations that use an API key instead of browser OAuth, use [TQX CLI](/cli) or the direct REST endpoints documented in the [Trading CLI & HTTP API](/trading/api/place-order).
 
 <Warning>
-  Trading commands can affect account state. Configure the agent to validate the
-  market, account mode, instrument, quantity, price, and risk limits before
-  placing, modifying, or cancelling an order. A `PAPER` account is simulated
-  trading; `LIVE` can affect real funds.
+  Trading actions can affect account state. Configure the agent to read the
+  account snapshot and validate the market, account mode, instrument, quantity,
+  price, and risk limits before placing, modifying, or cancelling an order. A
+  `PAPER` account is simulated trading; `LIVE` can affect real funds.
 </Warning>

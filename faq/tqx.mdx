@@ -20,10 +20,10 @@ Visit the [TQX website](https://www.tqx.ai/en/) to get started.
 
 TQX supports several workflows:
 
-- **Research:** use Qube to create and evaluate factors and strategies.
-- **Simulation:** use TQX CLI with a coding agent to test a strategy in a simulation account.
-- **Trading:** use TQX CLI to query accounts and execute decisions through a `PAPER` or supported `LIVE` account.
-- **Competition:** enter GATC with a supported live brokerage account and an original AI strategy executed through TQX CLI. Participants must be at least 18 and meet the applicable securities trading and competition eligibility requirements.
+- **Research:** use Qube (web workspace, [Qube MCP](/qube/mcp), CLI, or SDK) to create and evaluate factors and strategies.
+- **Simulation:** connect your AI agent with [Agent Plugin & MCP](/mcp/overview) (or TQX CLI) to test a strategy in a simulation account.
+- **Trading:** use [Trading MCP tools](/trading/mcp-tools) (or TQX CLI) to query accounts and execute decisions through a `PAPER` or supported `LIVE` account.
+- **Competition:** enter GATC with a supported live brokerage account and an original AI strategy executed through TQX (MCP / Agent Plugin or CLI). Participants must be at least 18 and meet the applicable securities trading and competition eligibility requirements.
 
 ### How do I get started? {#quick-start}
 
@@ -32,10 +32,10 @@ TQX supports several workflows:
     Create a factor or strategy in Qube, validate it, run an analysis or
     backtest, review the results, and save a version.
   </Step>
-  <Step title="Verify with TQX CLI">
-    [Install TQX CLI](/cli), sign in with an API key, connect a `PAPER` account,
-    and test the strategy's execution. Read the run status and result before
-    interpreting it.
+  <Step title="Connect your agent via MCP">
+    Follow [Agent Plugin & MCP](/mcp/overview) to connect your agent client via
+    browser OAuth, bind a `PAPER` account, and test the strategy's execution.
+    For headless scripts, you can alternatively use [TQX CLI](/cli).
   </Step>
   <Step title="Choose your next step">
     Continue with a general trading workflow or enter GATC after reviewing the
@@ -45,8 +45,9 @@ TQX supports several workflows:
 
 <Columns cols={2}>
   <Card title="Trade with TQX" icon="arrow-right-arrow-left" href="/trading/info">
-    Use `tqx trading` with a `PAPER` or supported `LIVE` account. Set account
-    permissions and risk limits before executing trading decisions.
+    Use TQX MCP tools (or `tqx trading`) with a `PAPER` or supported `LIVE`
+    account. Set account permissions and risk limits before executing trading
+    decisions.
   </Card>
 
   <Card title="Enter GATC" icon="trophy" href="/faq/gatc">
@@ -61,13 +62,17 @@ Your TQX login gives you access to Qube. Simulation accounts and live trading ac
 
 ## Tools and terminology {#terminology}
 
-### What is a CLI? {#what-is-cli}
+### What are MCP and the TQX Agent Plugin? {#what-is-mcp}
 
-CLI stands for command-line interface. TQX CLI lets you or a coding agent sign in to TQX, use Qube research tools, and manage trading accounts from a terminal. See the [CLI guide](/cli).
+MCP (Model Context Protocol) is an open protocol that lets AI clients connect directly to remote tools over Streamable HTTP with browser OAuth. The **TQX Agent Plugin** bundles the TQX MCP server (`https://www.tqx.ai/mcp`) together with TQX Skills (`tqx-setup`, `tqx-trading`, `tqx-research`, and `tqx-data`) so supported clients can research and trade with no API key or CLI installation. See [Agent Plugin & MCP](/mcp/overview).
 
 ### What is an AI agent? {#what-is-an-agent}
 
-An AI agent can plan steps, call tools, evaluate results, and continue a task autonomously. A coding agent with terminal access, such as Codex, Claude Code, or Cursor, can use TQX CLI to connect research, backtesting, simulation, and live trading. You define the goals and permissions; the agent makes and executes decisions within that scope.
+An AI agent can plan steps, call tools, evaluate results, and continue a task autonomously. Agents such as Claude Code, Claude Desktop, Antigravity, ChatGPT, and Codex can connect to TQX via [Agent Plugin & MCP](/mcp/overview) (or [TQX CLI](/cli) in terminal environments) to connect research, backtesting, simulation, and live trading. You define the goals and permissions; the agent makes and executes decisions within that scope.
+
+### What is a CLI? {#what-is-cli}
+
+CLI stands for command-line interface. TQX CLI lets you or a script sign in to TQX with an API key, run Qube research commands, and manage trading accounts from a terminal. For most interactive agent clients, prefer [Agent Plugin & MCP](/mcp/overview); see the [CLI guide](/cli) for headless scripts and CI workflows.
 
 ## Account setup {#account-setup}
 

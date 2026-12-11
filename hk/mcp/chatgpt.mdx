@@ -1,0 +1,62 @@
+---
+title: "在 ChatGPT 連接 TQX"
+sidebarTitle: "ChatGPT"
+icon: "/images/icons/chatgpt.svg"
+description: "在 ChatGPT Work 上傳 TQX 插件並登入你的 TQX 帳戶，即可進行 Qube 投研與交易。"
+keywords: ["TQX ChatGPT", "ChatGPT 插件 ZIP", "ChatGPT Work MCP", "TQX MCP ChatGPT", "AI 交易 ChatGPT"]
+related: ["/hk/mcp/overview", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/chatgpt
+---
+
+直接在 ChatGPT Work 使用 TQX，進行 Qube 投研、查看持倉並在你批准的權限內交易。可先用下方提示詞完成連接，或手動上傳插件檔案，再登入你的 TQX 帳戶即可，無須 API Key。
+
+## 一句提示詞快速安裝
+
+複製以下提示詞並貼到 ChatGPT，系統會依照 TQX 設定指南協助你完成連接與登入：
+
+```text wrap
+請將 ChatGPT 連接到 TQX MCP。連線名稱設為 tqx，使用 Streamable HTTP，並透過瀏覽器 OAuth 以我的 TQX 帳戶登入（不需要 API Key）。
+
+伺服器網址：https://www.tqx.ai/mcp
+插件 ZIP：https://www.tqx.ai/mcp/plugins/chatgpt.zip
+設定指南：https://www.tqx.ai/mcp/setup.md
+
+如果已有指向此網址的連線請直接重用；否則請依設定指南加入 TQX 並啟動瀏覽器 OAuth。等我完成登入後，呼叫 `tqx_research_explore`（參數 `{}`）驗證授權。
+```
+
+## 手動安裝
+
+<Steps>
+  <Step title="下載 ChatGPT 插件 ZIP">
+    下載 [tqx-chatgpt.zip](https://www.tqx.ai/mcp/plugins/chatgpt.zip)。
+  </Step>
+  <Step title="在 ChatGPT Work 上傳插件">
+    於 ChatGPT Work 開啟 **Customize → Plugins → Add plugin**，上傳剛下載的 `tqx-chatgpt.zip`。
+  </Step>
+  <Step title="連接並完成 OAuth">
+    選擇 **TQX** 插件並點擊 **Connect**，在瀏覽器登入你的 TQX 帳戶。批准要授予的投研與交易權限，若啟用交易請選擇要綁定的交易帳戶。
+  </Step>
+  <Step title="在對話中啟用 TQX">
+    確認目前對話已啟用 TQX 插件，即可開始進行投研與交易操作。
+  </Step>
+</Steps>
+
+## 驗證連線
+
+完成 OAuth 登入後，在 ChatGPT 對話貼上以下提示詞檢查授權狀態：
+
+```text
+請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）驗證我的 TQX 連線，並顯示已授權的權限範圍與可用交易帳戶。
+```
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="插件已顯示，但呼叫工具時要求登入">
+    `https://www.tqx.ai/mcp` 的工具探索屬於公開介面，看到插件或工具清單並不代表 OAuth 已完成。請在 TQX 插件上點擊登入按鈕完成瀏覽器授權，再重新驗證。
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    重新整理 Token 不會更改單帳戶綁定。請在 ChatGPT 插件設定中先中斷 TQX 連線以清除舊憑證，再重新連接並於授權頁選擇目標帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

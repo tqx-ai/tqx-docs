@@ -1,0 +1,77 @@
+---
+title: "Connect TQX to Claude Desktop and Claude.ai"
+sidebarTitle: "Claude Desktop & Web"
+icon: "/images/icons/claude.svg"
+description: "Add TQX to Claude Desktop or Claude.ai and sign in with your TQX account to research in Qube and trade."
+keywords: ["TQX Claude Desktop", "TQX Claude.ai", "Claude plugin ZIP", "Claude custom connector MCP", "TQX MCP"]
+related: ["/mcp/overview", "/mcp/claude-code", "/trading/mcp-tools", "/qube/mcp"]
+zh-Hant_link: /hk/mcp/claude
+---
+
+Use TQX directly inside Claude Desktop or Claude on the web (`claude.ai`) to research strategies in Qube and manage authorized trading accounts. Just upload the TQX file in Claude and sign in with your TQX account—no API key needed.
+
+<Info>
+  Claude Desktop and Claude on the web require you to click in the Claude UI to upload the plugin or add a custom connector—Claude cannot install the plugin automatically from chat alone.
+</Info>
+
+## Recommended: Upload the TQX plugin ZIP
+
+The hosted plugin archive bundles the pre-configured `https://www.tqx.ai/mcp` connector together with TQX Skills (`tqx-setup`, `tqx-trading`, `tqx-research`, `tqx-data`).
+
+<Steps>
+  <Step title="Download the Claude plugin ZIP">
+    Download [tqx-claude.zip](https://www.tqx.ai/mcp/plugins/claude.zip).
+  </Step>
+  <Step title="Upload the plugin in Claude">
+    Open **Customize → Plugins → + → Upload plugin** and select the downloaded `tqx-claude.zip` file.
+  </Step>
+  <Step title="Connect and complete OAuth">
+    Enable the **TQX** plugin, open its **Connectors** tab if prompted, and click **Connect**. Sign in to your TQX account in the browser window and approve the requested research and trading scopes.
+  </Step>
+  <Step title="Enable TQX in your conversation">
+    Turn on TQX in your active conversation or Cowork session before sending your first prompt.
+  </Step>
+</Steps>
+
+## Fallback: Add as a custom connector
+
+If plugin upload is unavailable in your Claude plan or workspace, or if you only want the remote MCP connection:
+
+<Steps>
+  <Step title="Open custom connector settings">
+    In Claude, open **Customize → Connectors → + Add → Add custom connector**.
+  </Step>
+  <Step title="Enter the TQX MCP server details">
+    - **Name**: `TQX`
+    - **Remote MCP server URL**: `https://www.tqx.ai/mcp`
+
+    Keep the detected authentication settings and click **Add**.
+  </Step>
+  <Step title="Sign in with your TQX account">
+    Click **Connect** to open the TQX OAuth consent page in your browser, approve access, and enable the TQX connector in your conversation.
+  </Step>
+</Steps>
+
+<Note>
+  On Claude **Team** and **Enterprise** plans, an organization Owner must enable plugins or add the custom connector for the workspace before members can connect their own TQX accounts.
+</Note>
+
+## Verify the connection
+
+Once connected, paste this prompt into a Claude conversation to verify authorization:
+
+```text
+Verify my TQX connection by calling tqx_research_explore with {} and tqx_trading_access with {"request": {}}. Show my authorized scopes and accessible trading accounts.
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Claude prompts to sign in on first use">
+    Tool discovery is public, so a visible TQX connector does not guarantee OAuth has completed. Click **Connect** (or follow Claude's inline sign-in prompt) and approve access in your browser, then retry the verification prompt.
+  </Accordion>
+
+  <Accordion title="Switching the bound trading account">
+    If you authorized a single trading account and want to switch to another account, disconnect and remove the stored TQX authorization in Claude's connector settings, then click **Connect** again to complete a fresh OAuth flow and select the new account (or **All trading accounts**).
+  </Accordion>
+</AccordionGroup>

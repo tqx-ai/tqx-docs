@@ -2,7 +2,7 @@
 
 ## Description
 
-TQX documentation helps readers understand TQX as a product family, use Qube for AI-assisted quantitative research, query data through the correct runtime, and connect CLI workflows to trading.
+TQX documentation helps readers understand TQX as a product family, connect AI agents via TQX Agent Plugin and MCP, use Qube for AI-assisted quantitative research, query data through the correct runtime, and use CLI/HTTP/SDK workflows for scripts and custom integrations.
 
 ## Primary audience
 
@@ -11,9 +11,10 @@ The primary audience is external readers, including people with no quantitative-
 ## Jobs to be done
 
 - Understand what Qube is and choose the right entry point.
+- Connect AI agent clients (Claude Code, Claude Desktop & Web, Antigravity, ChatGPT, Codex, and other OAuth MCP clients) via TQX Agent Plugin and MCP.
 - Create, validate, analyze, backtest, version, and tune factors and strategies.
 - Choose between Qube runtime data APIs and the local PyPI `tqx-data` package.
-- Use the TQX CLI and TypeScript SDK with current Qube Next contracts.
+- Use Qube MCP, TQX CLI, HTTP Trading API, and TypeScript SDK with current Qube Next and Trading contracts.
 - Move reviewed research toward trading without confusing research with execution.
 
 ## Motivation

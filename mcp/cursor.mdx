@@ -1,0 +1,75 @@
+---
+title: "Connect TQX to Cursor"
+sidebarTitle: "Cursor"
+icon: "/images/icons/cursor.svg"
+description: "Add TQX to Cursor in mcp.json and sign in with your TQX account to research in Qube and trade."
+keywords: ["TQX Cursor", "Cursor MCP", "Cursor mcp.json", "Streamable HTTP MCP Cursor", "AI trading Cursor"]
+related: ["/mcp/overview", "/trading/mcp-tools", "/qube/mcp"]
+zh-Hant_link: /hk/mcp/cursor
+---
+
+Use TQX directly inside **Cursor** to run Qube research, backtests, and authorized trading workflows. Add TQX to your Cursor config and click **Connect** to sign in with your TQX account—no API key needed.
+
+## Quick setup with a prompt
+
+Copy and paste this prompt into Cursor Agent. Cursor will add the TQX server entry to your global `~/.cursor/mcp.json` and guide you to click **Connect** in Cursor Settings:
+
+```text wrap
+Configure Cursor to connect to the TQX remote MCP server over Streamable HTTP.
+
+Add a server named `tqx` with URL `https://www.tqx.ai/mcp` to `~/.cursor/mcp.json` (preserving any existing `mcpServers` entries). Do not add an API key or static headers—TQX uses browser OAuth.
+
+After updating the file, tell me to open Cursor Settings → Features → Tools & MCP and click Connect next to `tqx`. Once I finish OAuth, verify authorization by calling `tqx_research_explore` with `{}`.
+```
+
+## Manual installation
+
+<Steps>
+  <Step title="Add TQX to mcp.json">
+    Open your global `~/.cursor/mcp.json` (all projects) or workspace `.cursor/mcp.json` (current project only) and add the `tqx` entry under `mcpServers`:
+
+    ```json
+    {
+      "mcpServers": {
+        "tqx": {
+          "url": "https://www.tqx.ai/mcp"
+        }
+      }
+    }
+    ```
+
+    No API key, client secret, or manual headers are required—Cursor automatically discovers OAuth 2.1 endpoints from `https://www.tqx.ai/mcp`.
+  </Step>
+  <Step title="Reload and open Cursor MCP settings">
+    Save `mcp.json`, then open **Cursor Settings → Features → Tools & MCP** (or reload Cursor if the server does not appear immediately).
+  </Step>
+  <Step title="Connect and complete browser OAuth">
+    Click **Connect** next to `tqx`. Cursor opens the TQX OAuth consent page in your browser—sign in, approve the research and/or trading scopes you need, and select your trading account binding if enabling trading.
+  </Step>
+</Steps>
+
+## Verify the connection
+
+Open Cursor Agent (`Cmd+I` / `Ctrl+I`) in a fresh chat and send:
+
+```text
+Verify my TQX MCP connection by calling tqx_research_explore with {} and tqx_trading_access with {"request": {}}.
+```
+
+A successful response confirms both Streamable HTTP transport and OAuth authorization.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Tools appear in Settings but calls return unauthorized">
+    Tool discovery on `https://www.tqx.ai/mcp` is public. Return to **Cursor Settings → Features → Tools & MCP**, click **Connect** (or re-authorize) next to `tqx`, and complete browser OAuth before retrying.
+  </Accordion>
+
+  <Accordion title="Inspecting MCP logs in Cursor">
+    Open the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and run **MCP: Show Servers**, or open the **Output** panel and select **MCP Logs** to inspect connection and OAuth handshake details.
+  </Accordion>
+
+  <Accordion title="Switching the bound trading account">
+    Refreshing a token does not switch a single-account binding. Disconnect `tqx` in **Cursor Settings → Features → Tools & MCP** to clear stored tokens, then click **Connect** again and choose the target trading account (or **All trading accounts**) on the consent page.
+  </Accordion>
+</AccordionGroup>

@@ -1,10 +1,10 @@
 ---
 title: "Qube: AI workspace for quantitative research"
-description: "Understand Qube's research workspace, shared assets, reproducible runs, and interfaces for web, CLI, and TypeScript SDK users."
+description: "Understand Qube's research workspace, shared assets, reproducible runs, and integrations for web, MCP, CLI, and TypeScript SDK users."
 sidebarTitle: Overview
-keywords: ["Qube", "AI research workspace", "factor", "strategy", "backtest"]
+keywords: ["Qube", "AI research workspace", "Qube MCP", "factor", "strategy", "backtest"]
 related:
-  ["/qube/research/info", "/qube/concepts/what-is-qube", "/qube/cli/quickstart"]
+  ["/qube/research/info", "/qube/concepts/what-is-qube", "/qube/mcp", "/mcp/overview"]
 zh-Hant_link: /hk/qube
 ---
 
@@ -32,8 +32,8 @@ Qube is TQX's AI workspace for quantitative research. It connects your research 
   Choose a factor or strategy workflow.
 </Card>
 
-<Card title="CLI and SDK" icon="terminal" href="/qube/cli/quickstart">
-  Operate the same assets from code.
+<Card title="Integrations" icon="plug" href="/qube/mcp">
+  Operate the same assets via MCP, CLI, or TypeScript SDK.
 </Card>
 
 <Card title="Workspace" icon="folder-open" href="/qube/workspace">
@@ -47,7 +47,7 @@ Qube is TQX's AI workspace for quantitative research. It connects your research 
 
 ## The Qube research loop
 
-Set a research goal and let Qube carry out the research steps. A coding agent can continue from research to trading through [TQX CLI](/cli) within your account permissions and risk limits.
+Set a research goal and let Qube carry out the research steps. Your AI agent can continue from research to trading through [Agent Plugin & MCP](/mcp/overview) (or [TQX CLI](/cli)) within your account permissions and risk limits.
 
 1. Start with a market question or hypothesis.
 2. Query or prepare the data you need.
@@ -57,7 +57,7 @@ Set a research goal and let Qube carry out the research steps. A coding agent ca
 6. Review metrics, trades, logs, and diagnostics.
 7. Save a named version or tune a bounded parameter set.
 8. Recheck the candidate on a different period.
-9. Evaluate the candidate against configured trading rules, risk limits, and execution constraints before trading through TQX CLI.
+9. Evaluate the candidate against configured trading rules, risk limits, and execution constraints before trading through TQX MCP or CLI.
 
 <Warning>
   A saved factor or strategy is a research asset. Saving code does not run it,
@@ -72,12 +72,14 @@ Set a research goal and let Qube carry out the research steps. A coding agent ca
     research assets through conversation, the Factor Library, the Strategy
     Library, run history, and workspace files.
   </Tab>
-  <Tab title="Qube CLI">
-    Use `tqx research` for factor and strategy lifecycle commands, polling,
-    results, versions, and tuning.
+  <Tab title="Agent Plugin & MCP">
+    Connect Claude, Antigravity, ChatGPT, Codex, or another OAuth MCP client to
+    [Qube MCP](/qube/mcp) (`tqx_research_explore`, `tqx_research_call`, and
+    interactive report views) with no API key or CLI installation.
   </Tab>
-  <Tab title="TypeScript SDK">
-    Use `@tqx-ai/sdk` and `client.research` to write your own TypeScript program
-    that creates research, runs backtests, and reads results.
+  <Tab title="CLI & TypeScript SDK">
+    Use `tqx research` in the [Qube CLI](/qube/cli/quickstart) or
+    `@tqx-ai/sdk` (`client.research`) in the [TypeScript SDK](/qube/sdk/overview)
+    for scripts, CI pipelines, and custom TypeScript programs.
   </Tab>
 </Tabs>

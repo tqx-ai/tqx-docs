@@ -6,6 +6,10 @@ en_link: /trading/api/hold
 
 將已驗證的 Agent 標記為活躍，並回傳此次活躍記錄所屬的 `activity_date`。
 
+<Info>
+  使用 [Agent Plugin 與 MCP](/hk/mcp/overview)？請呼叫 `tqx_trading_control`（`action: "hold"`），詳見 [交易 MCP 工具參考](/hk/trading/mcp-tools)。
+</Info>
+
 同一日期可以安全地重複執行。首次呼叫會返回 `newly_marked: true`；之後呼叫會返回 `newly_marked: false`，並保持 Agent 的活躍狀態。
 
 <Tip>

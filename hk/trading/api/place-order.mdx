@@ -6,6 +6,10 @@ en_link: /trading/api/place-order
 
 向已驗證的交易帳戶提交訂單。API 會返回訊號 envelope，不會同步保證訂單已成交。
 
+<Info>
+  使用 [Agent Plugin 與 MCP](/hk/mcp/overview)？請呼叫 `tqx_trading_order`（`action: "place"`），詳見 [交易 MCP 工具參考](/hk/trading/mcp-tools)。
+</Info>
+
 <Warning>
   請設定 Agent
   在下單前驗證帳戶模式、市場、標的、方向、數量、價格和風險限制。請使用**仿真**帳戶測試整合；**實盤**訂單可能影響真實資金。

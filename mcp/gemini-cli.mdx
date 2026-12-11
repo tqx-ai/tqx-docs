@@ -1,0 +1,97 @@
+---
+title: "Connect TQX to Gemini CLI"
+sidebarTitle: "Gemini CLI"
+icon: "/images/icons/gemini-cli.svg"
+description: "Connect Gemini CLI to TQX with a one-line prompt or gemini mcp add, then sign in with your TQX account."
+keywords: ["TQX Gemini CLI", "Gemini CLI MCP", "gemini mcp add", "Streamable HTTP MCP Gemini", "AI trading Gemini CLI"]
+related: ["/mcp/overview", "/mcp/antigravity", "/trading/mcp-tools", "/qube/mcp"]
+zh-Hant_link: /hk/mcp/gemini-cli
+---
+
+Use TQX from **Gemini CLI** to research in Qube and manage authorized trading accounts. Paste the prompt below (or run two short commands) and sign in with your TQX account—no API key needed.
+
+## Quick install with a prompt
+
+Copy and paste this prompt into Gemini CLI. Gemini will register the TQX MCP server and guide you through `/mcp auth tqx`:
+
+```text wrap
+Connect Gemini CLI to TQX MCP. Name the server tqx, use Streamable HTTP, and authenticate with browser OAuth (no API key required).
+
+Server URL: https://www.tqx.ai/mcp
+Setup guide: https://www.tqx.ai/mcp/setup.md
+
+Run `gemini mcp add --transport http --scope user tqx https://www.tqx.ai/mcp` if `tqx` is not already configured. Then tell me to run `/mcp auth tqx` to complete browser OAuth, and verify authorization by calling `tqx_research_explore` with `{}`.
+```
+
+## Manual installation
+
+<Tabs>
+  <Tab title="CLI command (recommended)">
+    <Steps>
+      <Step title="Add the TQX MCP server">
+        Register TQX over Streamable HTTP from your terminal:
+
+        ```bash
+        gemini mcp add --transport http --scope user tqx https://www.tqx.ai/mcp
+        ```
+
+        Use `--scope project` instead of `--scope user` if you only want to save the connection to the current workspace's `.gemini/settings.json`.
+      </Step>
+      <Step title="Start Gemini CLI and run OAuth login">
+        Start (or restart) `gemini`, then run the interactive auth command inside your session:
+
+        ```text
+        /mcp auth tqx
+        ```
+
+        Follow the browser window or printed link to sign in to your TQX account, approve the requested research and/or trading scopes, and select your trading account binding if enabling trading.
+      </Step>
+      <Step title="Confirm the server is loaded">
+        Run `/mcp list` inside Gemini CLI to confirm `tqx` is connected.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Manual settings.json">
+    <Steps>
+      <Step title="Edit ~/.gemini/settings.json">
+        Add the `tqx` Streamable HTTP server under `mcpServers` in `~/.gemini/settings.json` (or `.gemini/settings.json` for a single workspace):
+
+        ```json
+        {
+          "mcpServers": {
+            "tqx": {
+              "httpUrl": "https://www.tqx.ai/mcp"
+            }
+          }
+        }
+        ```
+      </Step>
+      <Step title="Restart Gemini CLI and authenticate">
+        Launch `gemini` and run `/mcp auth tqx` to complete browser OAuth.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Verify the connection
+
+After OAuth completes, send a read-only check inside Gemini CLI:
+
+```text
+Verify my TQX MCP connection by calling tqx_research_explore with {} and tqx_trading_access with {"request": {}}.
+```
+
+Because tool discovery on `https://www.tqx.ai/mcp` is public, a successful authenticated tool call—rather than `/mcp list` alone—confirms authorization.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Tools show up in /mcp list but return unauthorized">
+    Run `/mcp auth tqx` inside Gemini CLI and complete the TQX OAuth consent screen in your browser, then run the verification prompt again.
+  </Accordion>
+
+  <Accordion title="Switching the bound trading account">
+    Refreshing a token does not switch a single-account binding. Clear the stored OAuth token for `tqx` (stored in `~/.gemini/mcp-oauth-tokens.json` or via your client's credential reset), run `/mcp auth tqx` again, and select the target trading account (or **All trading accounts**) on the consent page.
+  </Accordion>
+</AccordionGroup>

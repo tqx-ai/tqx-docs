@@ -4,10 +4,14 @@ description: 安裝 TQX CLI、安全完成驗證，並按需要選擇 Qube 投�
 sidebarTitle: CLI
 en_link: /cli
 related:
-  ["/hk/qube/cli/quickstart", "/hk/trading/info", "/hk/qube/sdk/overview"]
+  ["/hk/mcp/overview", "/hk/qube/cli/quickstart", "/hk/trading/info", "/hk/qube/sdk/overview"]
 ---
 
-TQX CLI 讓 AI 編程代理在同一流程中串連投研與交易。Agent 使用 `tqx research` 管理 Qube 因子和策略，使用 `tqx trading` 查詢已連接帳戶，並在權限和風險限制內執行交易決策。
+<Tip>
+  正在連接 Claude、Antigravity、ChatGPT、Codex 或其他支援 OAuth 的 MCP 客戶端？建議改從 [Agent Plugin 與 MCP](/hk/mcp/overview) 開始，無須 API Key 或安裝 CLI。TQX CLI 仍持續支援於終端機、無頭腳本、排程工作與 CI 環境使用。
+</Tip>
+
+TQX CLI 讓你或自動化腳本透過 API Key 在終端機串連 Qube 投研與交易。使用 `tqx research` 管理 Qube 因子和策略，使用 `tqx trading` 查詢已連接帳戶，並在權限和風險限制內執行交易決策。
 
 ## 讓 Agent 幫你安裝
 
@@ -87,3 +91,14 @@ tqx status --json
   CLI 和網頁工作區使用同一套 Qube 研究資產。CLI
   接受請求不代表回測已成功；請讀取執行狀態和結果後再解讀。
 </Info>
+
+## 從 CLI 遷移至 MCP
+
+[Agent Plugin 與 MCP](/hk/mcp/overview) 提供與 TQX CLI 相同的 Qube 投研與交易能力，並改用瀏覽器 OAuth 而非本機 API Key。在確認 MCP 連線正常、並遷移所有仍依賴 CLI 的腳本或排程後，你可以選擇移除本機 CLI：
+
+| 安裝方式 | 移除指令 |
+| :--- | :--- |
+| npm（全域） | `npm uninstall --global @tqx-ai/cli` |
+| pnpm（全域） | `pnpm remove --global @tqx-ai/cli` |
+| Bun（全域） | `bun remove --global @tqx-ai/cli` |
+| 獨立執行檔 | 從 `PATH` 中刪除 `tqx`（或 `tqx.exe`）執行檔。 |

@@ -1,0 +1,72 @@
+---
+title: "在其他 MCP 客戶端連接 TQX"
+sidebarTitle: "其他 MCP 客戶端"
+description: "將任何支援 Streamable HTTP 與 MCP OAuth 探索的 AI 客戶端連接至 TQX MCP Server（https://www.tqx.ai/mcp）。"
+keywords: ["TQX MCP Server", "Streamable HTTP MCP", "MCP OAuth", "遠端 MCP 交易", "遠端 Skills MCP"]
+related: ["/hk/mcp/overview", "/hk/trading/mcp-tools", "/hk/qube/mcp", "/hk/cli"]
+en_link: /mcp/other-clients
+---
+
+任何支援 **Streamable HTTP** 傳輸與 **MCP OAuth 探索及用戶端註冊** 的 AI 客戶端，皆可直接連接至 TQX MCP Server。
+
+## 連線參數
+
+| 項目 | 設定值 |
+| :--- | :--- |
+| **伺服器名稱** | `tqx` |
+| **伺服器網址** | `https://www.tqx.ai/mcp` |
+| **傳輸協定** | Streamable HTTP |
+| **驗證方式** | 瀏覽器 OAuth 2.1（不需要 API Key） |
+| **機器可讀設定指南** | `https://www.tqx.ai/mcp/setup.md` |
+
+## 一句提示詞快速安裝
+
+如果你的客戶端支援在對話中自動設定 MCP 伺服器，可貼上以下提示詞：
+
+```text wrap
+請將此客戶端連接到 TQX MCP。連線名稱設為 tqx，使用 Streamable HTTP，並透過瀏覽器 OAuth 以我的 TQX 帳戶登入（不需要 API Key）。
+
+伺服器網址：https://www.tqx.ai/mcp
+設定指南：https://www.tqx.ai/mcp/setup.md
+
+如果已有連線請直接重用；否則請使用此客戶端支援的方式新增連線並啟動瀏覽器 OAuth。等我完成同意後，呼叫 `tqx_research_explore`（參數 `{}`）驗證授權。
+```
+
+## 手動設定
+
+<Steps>
+  <Step title="開啟遠端 MCP 或連接器設定">
+    進入客戶端的 MCP 伺服器或自訂連接器設定頁面。
+  </Step>
+  <Step title="新增 Streamable HTTP 伺服器">
+    將伺服器名稱設為 `tqx`，Streamable HTTP 端點填入 `https://www.tqx.ai/mcp`。OAuth 註冊模式保持 **Auto**（或優先 CIMD，失敗時回退 DCR）。
+  </Step>
+  <Step title="完成 OAuth 登入">
+    啟動授權並在瀏覽器開啟 TQX 同意頁。登入後檢視權限範圍；若授予交易權限，請選擇單一交易帳戶或 **All trading accounts**。
+  </Step>
+  <Step title="以已授權工具呼叫驗證">
+    請 Agent 呼叫 `tqx_research_explore`（參數 `{}`）或 `tqx_trading_access`（參數 `{"request": {}}`）。由於工具探索屬於公開介面，單純看到工具清單並不代表授權已完成。
+  </Step>
+</Steps>
+
+## 透過 MCP 載入遠端 Skills
+
+當你直接透過 `https://www.tqx.ai/mcp` 連線而未安裝本機 Agent Plugin 時，伺服器會自動宣告官方 MCP Skills 擴充功能（`io.modelcontextprotocol/skills`）。支援該擴充功能的客戶端在完成 OAuth 驗證後，可按需探索並載入 `tqx-setup`、`tqx-trading`、`tqx-research` 與 `tqx-data`。不支援此擴充功能的客戶端會自動忽略宣告，並仍能完整使用所有 MCP 工具。
+
+## 客戶端限制
+
+<Warning>
+  TQX MCP 不接受透過 `X-API-Key` 標頭傳入靜態 API Key。如果你的客戶端僅支援本機 `stdio` 伺服器，或要求遠端連線手動填寫靜態 API Key，請改用 [Agent Plugin 與 MCP](/hk/mcp/overview) 中列出且支援原生 Streamable HTTP + OAuth 的客戶端，或在腳本與終端機流程使用 [TQX CLI](/hk/cli)。
+</Warning>
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="OAuth 註冊階段出現 403 或中繼資料錯誤">
+    若客戶端在取得或驗證公開用戶端中繼資料（CIMD）時失敗，請將客戶端的 OAuth 註冊模式從 **CIMD** 切換為 **動態用戶端註冊（DCR）** 後重試授權。切勿將 Token 或回呼網址貼進對話中。
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    在單帳戶授權下，重新整理 Token 或重新連線並不會更改綁定的 AI 交易帳戶。請先清除客戶端儲存的 TQX OAuth 憑證，再重新發起一次全新 OAuth 登入以選擇其他帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

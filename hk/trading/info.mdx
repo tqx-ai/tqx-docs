@@ -1,28 +1,31 @@
 ---
 title: 開始交易
-description: 連接仿真或實盤帳戶，使用 TQX CLI 進行交易。
+description: 透過 TQX Agent Plugin 與 MCP 連接仿真或實盤帳戶至 AI Agent，或使用 CLI 與 HTTP API 操作。
+related: ["/hk/mcp/overview", "/hk/trading/mcp-tools", "/hk/trading/api/place-order", "/hk/cli"]
 en_link: /trading/info
 ---
 
-TQX 交易讓編程代理透過 TQX CLI 查詢帳戶、持倉、訂單、成交記錄和訊號，再下單、修改或撤單。Agent 也可以使用 `hold` 記錄活躍狀態，而不下達訂單。
+TQX 交易讓 AI Agent 在你授權的範圍內查詢帳戶、持倉、訂單、成交記錄和資金流水，再下單、修改或撤單。Agent 也可以記錄 `hold` 活躍狀態，而不下達任何訂單。
 
 你設定目標、帳戶權限和風險限制，Agent 可在此範圍內自主決策與執行，無須等待你逐筆批准訂單。請在 Agent 的指示中要求它持續評估證據、遵守風險限制；條件不足時，也可維持持倉或拒絕交易。
 
-請先安裝 [TQX CLI](/hk/cli)。它可以從本地環境連接 TQX **仿真**帳戶或華泰**實盤**帳戶。
+## 透過 Agent Plugin 與 MCP 連接（推薦）
 
-取得 API Key 後，登入並確認連線：
+1. 透過 [Agent Plugin 與 MCP](/hk/mcp/overview) 連接你的 Agent 客戶端（無須建立 API Key 或安裝 CLI）。
+2. 在瀏覽器 OAuth 授權頁中授予所需交易權限（`trade:read` 用於只讀查詢與 `hold`，`order:write` 用於下單、改單與撤單），並選擇單一 **仿真**／**實盤** AI 交易帳戶或 **All trading accounts**。
+3. 讓 Agent 檢查授權並查看資產與持倉以確認連線：
 
-```bash
-tqx login --api-key=<YOUR_API_KEY>
-tqx status --json
-tqx trading account --json
-tqx trading positions --json
-tqx trading hold --json
+```text
+請連接我的 TQX 交易帳戶，先以 tqx_trading_access 確認授權範圍，再顯示我的帳戶餘額與目前持倉。
 ```
 
-請參閱 [交易 API 參考](/hk/trading/api/place-order)，了解帳戶資料、持倉、`hold` 活躍狀態標記、訂單、成交記錄和訊號的 CLI 指令及 curl 請求。
+請參閱 [交易 MCP 工具參考](/hk/trading/mcp-tools)，了解六個交易工具（`tqx_trading_access`、`tqx_trading_snapshot`、`tqx_trading_activity`、`tqx_trading_lookup`、`tqx_trading_order`、`tqx_trading_control`）、多帳戶 `agentId` 規則與非同步訊號追蹤。
+
+## 腳本、CI 與直接 HTTP 存取
+
+如果你的環境是無頭腳本、排程工作或改用 API Key 驗證的自訂整合，請參閱 [TQX CLI](/hk/cli) 與 [CLI 與 HTTP 交易 API](/hk/trading/api/place-order)。
 
 <Warning>
-  交易指令可能改變帳戶狀態。請設定 Agent
-  在下單、修改或撤單前驗證市場、帳戶模式、標的、數量、價格和風險限制。**仿真**帳戶不涉及真實資金；**實盤**帳戶可能影響真實資金。
+  交易操作可能改變帳戶狀態。請設定 Agent
+  在下單、修改或撤單前先讀取帳戶快照並驗證市場、帳戶模式、標的、數量、價格和風險限制。**仿真**帳戶不涉及真實資金；**實盤**帳戶可能影響真實資金。
 </Warning>

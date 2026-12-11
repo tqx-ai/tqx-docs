@@ -1,0 +1,76 @@
+---
+title: "Connect TQX to Codex CLI"
+sidebarTitle: "Codex CLI"
+icon: "/images/icons/codex.svg"
+description: "Connect Codex CLI to TQX with a one-line prompt or codex mcp add, then sign in with your TQX account."
+keywords: ["TQX Codex CLI", "Codex MCP", "codex mcp add", "OpenAI Codex CLI trading", "TQX MCP"]
+related: ["/mcp/overview", "/mcp/codex-app", "/trading/mcp-tools", "/qube/mcp"]
+zh-Hant_link: /hk/mcp/codex
+---
+
+Use TQX from **Codex CLI** to research in Qube and operate authorized trading accounts. Paste the prompt below (or run two short commands) and sign in with your TQX account—no API key needed.
+
+<Tip>
+  Using the Codex desktop app UI instead of the terminal? See [Codex App](/mcp/codex-app).
+</Tip>
+
+## Quick install with a prompt
+
+Copy and paste this prompt into Codex CLI. Codex will register the TQX MCP server, start browser OAuth, and verify the authenticated connection:
+
+```text wrap
+Connect Codex CLI to TQX MCP. Name the connection tqx, use Streamable HTTP, and sign in with my TQX account through browser OAuth. No API key is required.
+
+Server URL: https://www.tqx.ai/mcp
+Setup guide: https://www.tqx.ai/mcp/setup.md
+
+Reuse an existing connection if available. Otherwise run `codex mcp add tqx --url https://www.tqx.ai/mcp` and `codex mcp login tqx` with browser launch enabled (if CIMD fails, retry with `codex mcp login tqx --oauth-client-registration dcr`). Wait for me to approve in the browser, then verify access by calling `tqx_research_explore` with `{}`.
+```
+
+## Manual installation
+
+<Steps>
+  <Step title="Add the TQX MCP server">
+    Run this command on the machine where Codex CLI runs:
+
+    ```bash
+    codex mcp add tqx --url https://www.tqx.ai/mcp
+    ```
+  </Step>
+  <Step title="Complete browser OAuth login">
+    If adding the server did not launch OAuth automatically, run:
+
+    ```bash
+    codex mcp login tqx
+    ```
+
+    Let the command open your local browser directly and keep the process running while it waits for the localhost callback.
+  </Step>
+  <Step title="Approve access in your browser">
+    Sign in to your TQX account, review the requested research and trading scopes, and select your trading account binding if enabling trading.
+  </Step>
+</Steps>
+
+## Verify the connection
+
+If your active conversation does not pick up the new tools right away, start a new Codex conversation and send:
+
+```text
+Verify my TQX MCP connection by calling tqx_research_explore with {} and tqx_trading_access with {"request": {}}.
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="OAuth fails with a CIMD metadata error (fallback to DCR)">
+    Try the default login first. If authorization fails with `invalid_client_metadata`, `CIMD must return JSON`, or `CIMD fetch failed`, retry login with Dynamic Client Registration (DCR):
+
+    ```bash
+    codex mcp login tqx --oauth-client-registration dcr
+    ```
+  </Accordion>
+
+  <Accordion title="Switching the bound trading account">
+    Refreshing a token does not switch a single-account binding. Remove the stored TQX OAuth session in Codex, run `codex mcp login tqx` again, and select the target trading account (or **All trading accounts**) on the consent page.
+  </Accordion>
+</AccordionGroup>

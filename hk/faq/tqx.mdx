@@ -20,10 +20,10 @@ TQX 是 PandaAI 面向國際市場的 AI 量化研究與交易平台。你可以
 
 TQX 支援以下工作流程：
 
-- **研究：** 使用 Qube 建立及評估因子和策略。
-- **模擬測試：** 透過 TQX CLI 與編程代理，在模擬帳戶中測試策略。
-- **交易：** 透過 TQX CLI 查詢帳戶，並在 `PAPER` 或支援的 `LIVE` 帳戶中執行交易決策。
-- **參賽：** 以支援的真實券商帳戶參加 GATC，透過 TQX CLI 執行原創 AI 策略。參賽者須年滿 18 歲，並符合適用的證券交易及賽事資格要求。
+- **研究：** 使用 Qube（網頁工作區、[Qube MCP](/hk/qube/mcp)、CLI 或 SDK）建立及評估因子和策略。
+- **模擬測試：** 透過 [Agent Plugin 與 MCP](/hk/mcp/overview)（或 TQX CLI）連接 AI Agent，在模擬帳戶中測試策略。
+- **交易：** 透過 [交易 MCP 工具](/hk/trading/mcp-tools)（或 TQX CLI）查詢帳戶，並在 `PAPER` 或支援的 `LIVE` 帳戶中執行交易決策。
+- **參賽：** 以支援的真實券商帳戶參加 GATC，透過 TQX（MCP／Agent Plugin 或 CLI）執行原創 AI 策略。參賽者須年滿 18 歲，並符合適用的證券交易及賽事資格要求。
 
 ### 如何開始使用？ {#quick-start}
 
@@ -31,8 +31,8 @@ TQX 支援以下工作流程：
   <Step title="在 Qube 研究">
     在 Qube 建立因子或策略、完成驗證、執行分析或回測、檢視結果，並保存版本。
   </Step>
-  <Step title="使用 TQX CLI 驗證">
-    [安裝 TQX CLI](/hk/cli)，使用 API Key 登入，連接 `PAPER` 帳戶，並測試策略的執行情況。解讀結果前，請先讀取執行狀態和結果。
+  <Step title="透過 MCP 連接你的 Agent">
+    依照 [Agent Plugin 與 MCP](/hk/mcp/overview) 以瀏覽器 OAuth 連接你的 Agent 客戶端、綁定 `PAPER` 帳戶，並測試策略執行。無頭腳本環境也可改用 [TQX CLI](/hk/cli)。
   </Step>
   <Step title="選擇下一步">
     你可以繼續一般交易流程，或先閱讀以下各流程的要求，再決定是否參加 GATC。
@@ -41,7 +41,7 @@ TQX 支援以下工作流程：
 
 <Columns cols={2}>
   <Card title="使用 TQX 交易" icon="arrow-right-arrow-left" href="/hk/trading/info">
-    使用 `tqx trading` 連接 `PAPER` 或支援的 `LIVE` 帳戶。執行交易決策前，先設定帳戶權限與風險限制。
+    使用 TQX MCP 工具（或 `tqx trading`）連接 `PAPER` 或支援的 `LIVE` 帳戶。執行交易決策前，先設定帳戶權限與風險限制。
   </Card>
 
   <Card title="參加 GATC" icon="trophy" href="/hk/faq/gatc">
@@ -55,13 +55,17 @@ TQX 支援以下工作流程：
 
 ## 工具與術語 {#terminology}
 
-### 甚麼是 CLI？ {#what-is-cli}
+### 甚麼是 MCP 與 TQX Agent Plugin？ {#what-is-mcp}
 
-CLI 是命令列介面。你或編程代理可以透過 TQX CLI 在終端登入 TQX、使用 Qube 研究工具，以及管理交易帳戶。詳見 [CLI 指南](/hk/cli)。
+MCP（Model Context Protocol）是讓 AI 客戶端透過 Streamable HTTP 與瀏覽器 OAuth 直接連接遠端工具的開放協定。**TQX Agent Plugin** 內建 TQX MCP Server（`https://www.tqx.ai/mcp`）與四個 TQX Skills（`tqx-setup`、`tqx-trading`、`tqx-research`、`tqx-data`），讓支援的客戶端無須 API Key 或安裝 CLI 即可進行投研與交易。詳見 [Agent Plugin 與 MCP](/hk/mcp/overview)。
 
 ### 甚麼是 AI agent？ {#what-is-an-agent}
 
-AI agent（智能體）可以規劃步驟、呼叫工具、評估結果，並自主繼續任務。具備終端操作能力的編程代理，例如 Codex、Claude Code 和 Cursor，可以使用 TQX CLI 串連研究、回測、模擬測試及實盤交易。你設定目標和權限，Agent 在此範圍內自主決策與執行。
+AI agent（智能體）可以規劃步驟、呼叫工具、評估結果，並自主繼續任務。Claude Code、Claude Desktop、Antigravity、ChatGPT 與 Codex 等 Agent 可透過 [Agent Plugin 與 MCP](/hk/mcp/overview)（或在終端機環境透過 [TQX CLI](/hk/cli)）串連研究、回測、模擬測試及實盤交易。你設定目標和權限，Agent 在此範圍內自主決策與執行。
+
+### 甚麼是 CLI？ {#what-is-cli}
+
+CLI 是命令列介面。你或自動化腳本可以透過 TQX CLI 以 API Key 在終端機登入 TQX、執行 Qube 研究指令及管理交易帳戶。一般互動式 Agent 客戶端建議優先使用 [Agent Plugin 與 MCP](/hk/mcp/overview)；無頭腳本與 CI 流程請參閱 [CLI 指南](/hk/cli)。
 
 ## 關於開戶 {#account-setup}
 

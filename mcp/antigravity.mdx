@@ -1,0 +1,84 @@
+---
+title: "Connect TQX to Antigravity"
+sidebarTitle: "Antigravity"
+icon: "/images/icons/antigravity.png"
+description: "Install the TQX plugin in Antigravity via prompt, CLI, or workspace folder, then sign in with your TQX account."
+keywords: ["TQX Antigravity", "Antigravity plugin", "agy plugin install", "TQX MCP Antigravity", "AI trading Antigravity"]
+related: ["/mcp/overview", "/trading/mcp-tools", "/qube/mcp"]
+zh-Hant_link: /hk/mcp/antigravity
+---
+
+Connect **Antigravity** to TQX for Qube research, market data setup, and authorized trading. Paste the prompt below or install the TQX plugin package, then sign in with your TQX account—no API key needed.
+
+## Quick install with a prompt
+
+Copy and paste this prompt into Antigravity. Antigravity will download the hosted plugin archive, install it, and walk you through OAuth sign-in:
+
+```text wrap
+Install the TQX Agent Plugin for Antigravity from https://www.tqx.ai/mcp/plugins/antigravity.zip (setup guide: https://www.tqx.ai/mcp/setup.md).
+
+Extract the archive and install it with `agy plugin install` (or place it in `.agents/plugins/` if CLI install is unavailable). Then connect TQX via browser OAuth—no API key is required—and verify authorization by calling `tqx_research_explore` with `{}`.
+```
+
+## Manual installation
+
+<Tabs>
+  <Tab title="Antigravity CLI (recommended)">
+    <Steps>
+      <Step title="Download and extract the plugin ZIP">
+        Download [tqx-antigravity.zip](https://www.tqx.ai/mcp/plugins/antigravity.zip) and extract it:
+
+        ```bash
+        curl -fsSL https://www.tqx.ai/mcp/plugins/antigravity.zip -o tqx-antigravity.zip
+        unzip -q tqx-antigravity.zip -d tqx-antigravity-plugin
+        ```
+      </Step>
+      <Step title="Install the local plugin">
+        Run the Antigravity CLI to register the extracted directory:
+
+        ```bash
+        agy plugin install ./tqx-antigravity-plugin
+        ```
+      </Step>
+      <Step title="Complete browser OAuth">
+        Open the TQX connector in Antigravity and sign in with your TQX account in the browser to approve the requested research and trading scopes.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Workspace folder (Antigravity app)">
+    <Steps>
+      <Step title="Download and extract the plugin ZIP">
+        Download [tqx-antigravity.zip](https://www.tqx.ai/mcp/plugins/antigravity.zip) and extract it into a folder such as `tqx-antigravity-plugin`.
+      </Step>
+      <Step title="Place the plugin in your workspace">
+        Move the extracted plugin directory into `.agents/plugins/` at your workspace root (for example, `.agents/plugins/tqx-antigravity-plugin`).
+      </Step>
+      <Step title="Connect and authorize">
+        Enable the TQX plugin in Antigravity, start the connection, and complete browser OAuth sign-in with your TQX account. See the [Antigravity plugin guide](https://antigravity.google/docs/plugins.md) for host-specific plugin management details.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Verify the connection
+
+Start a new session if the plugin was just installed, then send:
+
+```text
+Verify my TQX MCP connection by calling tqx_research_explore with {} and tqx_trading_access with {"request": {}}.
+```
+
+A successful response confirms that OAuth authorization is active and shows which research scopes and trading accounts are available.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Tools are visible but fail with unauthorized">
+    Tool discovery on `https://www.tqx.ai/mcp` is public. Open the Plugins Manager or TQX connector in Antigravity and complete the browser OAuth flow, then run the verification prompt again.
+  </Accordion>
+
+  <Accordion title="Switching the bound trading account">
+    If you authorized a single trading account and want to switch accounts, sign out or remove the stored TQX OAuth credentials in Antigravity's Plugins Manager, then reconnect and select the new trading account (or **All trading accounts**) on the TQX consent page.
+  </Accordion>
+</AccordionGroup>
