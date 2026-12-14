@@ -1,0 +1,53 @@
+---
+title: "Connect TQX to ChatGPT Desktop"
+sidebarTitle: "ChatGPT Desktop"
+icon: "/images/icons/chatgpt-desktop.svg"
+description: "Add TQX in ChatGPT Desktop Settings and sign in with browser OAuth—no API key required."
+keywords: ["TQX ChatGPT Desktop", "ChatGPT Desktop MCP", "OpenAI desktop app trading", "TQX MCP ChatGPT"]
+related: ["/mcp/overview", "/mcp/chatgpt-web", "/mcp/codex", "/trading/mcp-tools", "/qube/mcp"]
+zh-Hant_link: /hk/mcp/chatgpt-desktop
+---
+
+<Info>
+  In ChatGPT Desktop, add the remote MCP server through the **Settings** UI. Using ChatGPT in a browser? See [ChatGPT for Web](/mcp/chatgpt-web). Using a terminal instead? See [Codex CLI](/mcp/codex).
+</Info>
+
+## Manual setup
+
+<Steps>
+  <Step title="Open MCP server settings">
+    In ChatGPT Desktop, open **Settings → MCP Servers**.
+  </Step>
+  <Step title="Add the TQX Streamable HTTP server">
+    Add a new Streamable HTTP server with these details:
+
+    - **Name**: `tqx`
+    - **URL**: `https://www.tqx.ai/mcp`
+  </Step>
+  <Step title="Sign in with browser OAuth">
+    Click the connection's sign-in control to open the TQX OAuth consent page in your browser. Sign in to your TQX account, approve the research and/or trading scopes you want to grant, and choose your trading account binding if enabling trading.
+  </Step>
+  <Step title="Start a fresh conversation">
+    If your open conversation does not show the new TQX tools immediately, start a new conversation in ChatGPT Desktop.
+  </Step>
+</Steps>
+
+## Verify the connection
+
+Paste this prompt into a ChatGPT Desktop conversation to verify that OAuth authorization is active:
+
+```text
+Verify my TQX MCP connection by calling tqx_research_explore with {} and tqx_trading_access with {"request": {}}. Show my authorized scopes and accessible trading accounts.
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="OAuth fails with a CIMD metadata error">
+    If browser authorization fails with `invalid_client_metadata`, `CIMD must return JSON`, or `CIMD fetch failed`, switch OAuth registration to Dynamic Client Registration (DCR)—or run `codex mcp login tqx --oauth-client-registration dcr` from [Codex CLI](/mcp/codex) if it shares your local MCP configuration.
+  </Accordion>
+
+  <Accordion title="Switching the bound trading account">
+    Refreshing a token does not switch a single-account binding. Disconnect and remove the stored TQX OAuth session in **Settings → MCP Servers**, then sign in again and select the target trading account (or **All trading accounts**) on the TQX consent page.
+  </Accordion>
+</AccordionGroup>

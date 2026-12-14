@@ -2,21 +2,19 @@
 title: "在 Codex CLI 連接 TQX"
 sidebarTitle: "Codex CLI"
 icon: "/images/icons/codex.svg"
-description: "透過一句提示詞或 codex mcp add 將 Codex CLI 連接至 TQX，並以你的 TQX 帳戶登入。"
+description: "透過瀏覽器 OAuth 在 Codex CLI 使用 TQX，無須 API Key。"
 keywords: ["TQX Codex CLI", "Codex MCP", "codex mcp add", "OpenAI Codex CLI 交易", "TQX MCP"]
-related: ["/hk/mcp/overview", "/hk/mcp/codex-app", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+related: ["/hk/mcp/overview", "/hk/mcp/chatgpt-desktop", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
 en_link: /mcp/codex
 ---
 
-在 **Codex CLI** 直接使用 TQX 進行 Qube 投研並操作已授權的交易帳戶。貼上下方提示詞（或執行兩行指令）並登入你的 TQX 帳戶即可，無須 API Key。
-
 <Tip>
-  如果你使用 Codex 桌面應用程式介面而非終端機，請參閱 [Codex App](/hk/mcp/codex-app)。
+  如果你使用桌面應用程式介面而非終端機，請參閱 [ChatGPT Desktop](/hk/mcp/chatgpt-desktop)。
 </Tip>
 
 ## 一句提示詞快速安裝
 
-複製以下提示詞並貼到 Codex CLI，Codex 會自動註冊 TQX MCP Server、啟動瀏覽器 OAuth 並驗證授權連線：
+貼到 Codex CLI 即可自動設定並開啟登入：
 
 ```text wrap
 請將 Codex CLI 連接到 TQX MCP。連線名稱設為 tqx，使用 Streamable HTTP，並透過瀏覽器 OAuth 以我的 TQX 帳戶登入（不需要 API Key）。

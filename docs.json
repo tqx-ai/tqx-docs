@@ -53,17 +53,17 @@
                     "group": "Desktop & web apps",
                     "pages": [
                       "mcp/claude",
-                      "mcp/chatgpt",
-                      "mcp/codex-app"
+                      "mcp/chatgpt-desktop",
+                      "mcp/chatgpt-web",
+                      "mcp/antigravity",
+                      "mcp/cursor"
                     ]
                   },
                   {
-                    "group": "Terminal & editors",
+                    "group": "Terminal & TUI",
                     "pages": [
                       "mcp/claude-code",
                       "mcp/codex",
-                      "mcp/antigravity",
-                      "mcp/cursor",
                       "mcp/gemini-cli"
                     ]
                   },
@@ -278,17 +278,17 @@
                     "group": "桌面與網頁應用",
                     "pages": [
                       "hk/mcp/claude",
-                      "hk/mcp/chatgpt",
-                      "hk/mcp/codex-app"
+                      "hk/mcp/chatgpt-desktop",
+                      "hk/mcp/chatgpt-web",
+                      "hk/mcp/antigravity",
+                      "hk/mcp/cursor"
                     ]
                   },
                   {
-                    "group": "終端與編輯器",
+                    "group": "終端與 TUI",
                     "pages": [
                       "hk/mcp/claude-code",
                       "hk/mcp/codex",
-                      "hk/mcp/antigravity",
-                      "hk/mcp/cursor",
                       "hk/mcp/gemini-cli"
                     ]
                   },
@@ -680,6 +680,22 @@
     {
       "source": "/hk/qube/quickstart",
       "destination": "/hk/qube/research/info"
+    },
+    {
+      "source": "/mcp/codex-app",
+      "destination": "/mcp/chatgpt-desktop"
+    },
+    {
+      "source": "/hk/mcp/codex-app",
+      "destination": "/hk/mcp/chatgpt-desktop"
+    },
+    {
+      "source": "/mcp/chatgpt",
+      "destination": "/mcp/chatgpt-web"
+    },
+    {
+      "source": "/hk/mcp/chatgpt",
+      "destination": "/hk/mcp/chatgpt-web"
     }
   ],
   "logo": {

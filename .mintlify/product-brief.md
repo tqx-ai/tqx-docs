@@ -11,7 +11,7 @@ The primary audience is external readers, including people with no quantitative-
 ## Jobs to be done
 
 - Understand what Qube is and choose the right entry point.
-- Connect AI agent clients (Claude Code, Claude Desktop & Web, Antigravity, ChatGPT, Codex, and other OAuth MCP clients) via TQX Agent Plugin and MCP.
+- Connect AI agent clients (Claude Code, Claude Desktop & Web, ChatGPT Desktop & Web, Codex CLI, Antigravity, and other OAuth MCP clients) via TQX Agent Plugin and MCP.
 - Create, validate, analyze, backtest, version, and tune factors and strategies.
 - Choose between Qube runtime data APIs and the local PyPI `tqx-data` package.
 - Use Qube MCP, TQX CLI, HTTP Trading API, and TypeScript SDK with current Qube Next and Trading contracts.

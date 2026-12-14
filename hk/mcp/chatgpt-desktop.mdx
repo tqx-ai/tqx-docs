@@ -1,0 +1,53 @@
+---
+title: "在 ChatGPT Desktop 連接 TQX"
+sidebarTitle: "ChatGPT Desktop"
+icon: "/images/icons/chatgpt-desktop.svg"
+description: "在 ChatGPT Desktop 設定中加入 TQX 並透過瀏覽器 OAuth 登入，無須 API Key。"
+keywords: ["TQX ChatGPT Desktop", "ChatGPT 桌面版 MCP", "OpenAI ChatGPT Desktop 交易", "TQX MCP ChatGPT"]
+related: ["/hk/mcp/overview", "/hk/mcp/chatgpt-web", "/hk/mcp/codex", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/chatgpt-desktop
+---
+
+<Info>
+  在 ChatGPT Desktop 中，請透過 **Settings** 介面手動新增遠端 MCP 伺服器。如果你使用瀏覽器網頁版，請參閱 [ChatGPT for Web](/hk/mcp/chatgpt-web)；如果是在終端機操作，請參閱 [Codex CLI](/hk/mcp/codex)。
+</Info>
+
+## 手動安裝
+
+<Steps>
+  <Step title="開啟 MCP 伺服器設定">
+    在 ChatGPT Desktop 開啟 **Settings → MCP Servers**。
+  </Step>
+  <Step title="新增 TQX Streamable HTTP 伺服器">
+    新增一個 Streamable HTTP 伺服器並填入以下資訊：
+
+    - **Name**：`tqx`
+    - **URL**：`https://www.tqx.ai/mcp`
+  </Step>
+  <Step title="透過瀏覽器 OAuth 登入">
+    點擊該連線的登入控制項，在瀏覽器開啟 TQX OAuth 授權頁。登入你的 TQX 帳戶，批准要授予的投研與／或交易權限範圍；若啟用交易，請選擇要綁定的交易帳戶。
+  </Step>
+  <Step title="開啟新對話">
+    如果目前對話尚未立即顯示新的 TQX 工具，請在 ChatGPT Desktop 開啟一個新對話。
+  </Step>
+</Steps>
+
+## 驗證連線
+
+在 ChatGPT Desktop 對話貼上以下提示詞，確認 OAuth 授權已生效：
+
+```text
+請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）驗證我的 TQX MCP 連線，並顯示已授權的權限範圍與可用交易帳戶。
+```
+
+## 常見問題排解
+
+<AccordionGroup>
+  <Accordion title="OAuth 出現 CIMD 中繼資料錯誤">
+    若瀏覽器授權失敗並出現 `invalid_client_metadata`、`CIMD must return JSON` 或 `CIMD fetch failed`，請切換至動態用戶端註冊（DCR），或在共用本機 MCP 設定的 [Codex CLI](/hk/mcp/codex) 執行 `codex mcp login tqx --oauth-client-registration dcr`。
+  </Accordion>
+
+  <Accordion title="切換已綁定的交易帳戶">
+    重新整理 Token 不會更改單帳戶綁定。請在 **Settings → MCP Servers** 中斷並移除已儲存的 TQX OAuth 工作階段，再重新登入並於授權頁選擇目標交易帳戶或 **All trading accounts**。
+  </Accordion>
+</AccordionGroup>

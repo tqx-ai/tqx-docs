@@ -2,17 +2,15 @@
 title: "在 Claude Code 連接 TQX"
 sidebarTitle: "Claude Code"
 icon: "/images/icons/claude-code.svg"
-description: "透過一句提示詞或終端機指令將 Claude Code 連接至 TQX，並以你的 TQX 帳戶登入。"
+description: "透過瀏覽器 OAuth 在 Claude Code 使用 TQX，無須 API Key。"
 keywords: ["TQX Claude Code", "Claude Code MCP", "TQX Agent Plugin", "claude mcp add", "AI 交易 Claude Code"]
 related: ["/hk/mcp/overview", "/hk/mcp/claude", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
 en_link: /mcp/claude-code
 ---
 
-在 **Claude Code** 直接使用 TQX 進行 Qube 因子與策略研究，並操作已授權的交易帳戶。貼上下方提示詞（或執行兩行指令）並登入你的 TQX 帳戶即可，無須 API Key。
-
 ## 一句提示詞快速安裝
 
-複製以下提示詞並貼到 Claude Code，Claude 會自動註冊 TQX MCP Server、開啟瀏覽器 OAuth 並驗證授權連線：
+貼到 Claude Code 即可自動設定並開啟登入：
 
 ```text wrap
 請將 Claude Code 連接到 TQX MCP。連線名稱設為 tqx，使用 Streamable HTTP，並透過瀏覽器 OAuth 以我的 TQX 帳戶登入（不需要 API Key）。
