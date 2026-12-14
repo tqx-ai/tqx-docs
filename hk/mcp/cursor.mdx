@@ -1,24 +1,25 @@
 ---
-title: "在 Cursor 連接 TQX"
-sidebarTitle: "Cursor"
+title: "在 Cursor (Grok Build) 連接 TQX"
+sidebarTitle: "Cursor (Grok Build)"
 icon: "/images/icons/cursor.svg"
-description: "在 Cursor 的 mcp.json 加入 TQX 並透過瀏覽器 OAuth 登入，無須 API Key。"
+description: "透過提示詞在 Cursor (Grok Build) 安裝 TQX，再透過瀏覽器 OAuth 登入，無須 API Key。"
 keywords: ["TQX Cursor", "Cursor MCP", "Cursor mcp.json", "Streamable HTTP MCP Cursor", "AI 交易 Cursor"]
 related: ["/hk/mcp/overview", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
 en_link: /mcp/cursor
 ---
 
-## 一句提示詞快速設定
+## 使用提示詞安裝（建議）
 
-貼到 Cursor Agent 即可寫入 `~/.cursor/mcp.json` 並引導點擊 **Connect**：
+在 Cursor Agent 的對話中貼上以下提示詞。
 
 ```text wrap
-請設定 Cursor 透過 Streamable HTTP 連接 TQX 遠端 MCP 伺服器。
-
-請在 `~/.cursor/mcp.json` 的 `mcpServers` 內新增名稱為 `tqx`、網址為 `https://www.tqx.ai/mcp` 的條目（保留其他現有設定）。不要加入 API Key 或靜態標頭，TQX 使用瀏覽器 OAuth。
-
-更新檔案後請提示我開啟 Cursor Settings → Features → Tools & MCP 並點擊 `tqx` 旁的 Connect。待我完成 OAuth 後，呼叫 `tqx_research_explore`（參數 `{}`）驗證授權。
+請按照以下指南在 Cursor (Grok Build) 連接 TQX MCP，保留現有的 MCP 連線，並引導我在瀏覽器完成授權。
+https://www.tqx.ai/mcp/setup.md
 ```
+
+在瀏覽器登入 TQX，只授予你需要的權限。
+
+若未出現授權頁，請在 **Cursor Settings → Features → Tools & MCP** 按 `tqx` 旁的 **Connect**。若清單中沒有 `tqx`，可改用下方的手動安裝步驟。
 
 ## 手動安裝
 
@@ -50,11 +51,11 @@ en_link: /mcp/cursor
 
 在 Cursor Agent（`Cmd+I`／`Ctrl+I`）開啟新對話並傳送：
 
-```text
-請呼叫 tqx_research_explore（參數 {}）與 tqx_trading_access（參數 {"request": {}}）驗證我的 TQX MCP 連線。
+```text wrap
+請呼叫 tqx_research_explore（參數 {}），列出可用的 TQX 投研操作。
 ```
 
-成功回傳即代表 Streamable HTTP 傳輸與 OAuth 授權均已生效。
+若 Cursor 傳回操作清單，即代表投研連線成功。這項檢查無須交易權限。
 
 ## 常見問題排解
 

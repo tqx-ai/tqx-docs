@@ -1,6 +1,6 @@
 ---
 title: 最佳實踐
-description: 10 個策略研究與回測提示詞。
+description: 12 個市場研究與回測提示詞。
 sidebarTitle: 最佳實踐
 en_link: /qube/prompts
 related: ["/hk/qube/concepts/conversations", "/hk/qube/research/info", "/hk/qube/research/run-history"]
@@ -13,6 +13,18 @@ related: ["/hk/qube/concepts/conversations", "/hk/qube/research/info", "/hk/qube
 ## 從零開始
 
 每個問題都可以在新對話中單獨使用，無需先建立策略或因子。
+
+### 過去一個月，蘋果和微軟哪隻股票波動較大？
+
+兩隻股票整個月的回報可能相近，每天的升跌幅度卻可以相差很遠。
+
+<Accordion title="查看完整提示詞">
+
+```text wrap
+請用過去一個月的共同交易日，比較蘋果（AAPL）和微軟（MSFT）。用表格列出兩隻股票的期內股價回報及每日回報的標準差。哪一隻表現較好？哪一隻每天的波動較大？
+```
+
+</Accordion>
 
 ### 每月只看一次股價，會比一直持有好嗎？
 
@@ -109,6 +121,20 @@ related: ["/hk/qube/concepts/conversations", "/hk/qube/research/info", "/hk/qube
 ## 深入研究
 
 回到原本的對話，或用 `@` [引用已儲存的策略](/hk/qube/concepts/conversations)。如果有多次回測，請指明要分析哪一次。你可以從上面的突破策略接着查交易成本，或用持有 5 隻股票的動量組合做隨機對照。
+
+### 兩次回測有甚麼不同？
+
+從[執行紀錄](/hk/qube/research/run-history)選出兩次已完成的回測。找出第一筆不同的成交，有助解釋收益差距。
+
+<Accordion title="查看完整提示詞">
+
+```text wrap
+請直接比較這兩次已完成的回測，無需重跑。核對每次儲存的規則、測試日期、交易成本、總收益和最大回撤。
+
+如果結果相同，請直接說明。若有差異，找出成交紀錄或帳戶淨值最早出現差異的時間。哪些規則或設定的改動可以解釋這個差異？哪些部分仍缺乏證據？
+```
+
+</Accordion>
 
 ### 為甚麼有成交，帳戶卻幾乎沒賺錢？
 

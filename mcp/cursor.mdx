@@ -1,24 +1,25 @@
 ---
-title: "Connect TQX to Cursor"
-sidebarTitle: "Cursor"
+title: "Connect TQX to Cursor (Grok Build)"
+sidebarTitle: "Cursor (Grok Build)"
 icon: "/images/icons/cursor.svg"
-description: "Add TQX to Cursor mcp.json and sign in with browser OAuth—no API key required."
+description: "Install TQX in Cursor (Grok Build) with a setup prompt and sign in with browser OAuth—no API key required."
 keywords: ["TQX Cursor", "Cursor MCP", "Cursor mcp.json", "Streamable HTTP MCP Cursor", "AI trading Cursor"]
 related: ["/mcp/overview", "/trading/mcp-tools", "/qube/mcp"]
 zh-Hant_link: /hk/mcp/cursor
 ---
 
-## Quick setup with a prompt
+## Install with a prompt (recommended)
 
-Paste this prompt into Cursor Agent to update `~/.cursor/mcp.json` and connect:
+Paste this prompt into a chat with Cursor Agent.
 
 ```text wrap
-Configure Cursor to connect to the TQX remote MCP server over Streamable HTTP.
-
-Add a server named `tqx` with URL `https://www.tqx.ai/mcp` to `~/.cursor/mcp.json` (preserving any existing `mcpServers` entries). Do not add an API key or static headers—TQX uses browser OAuth.
-
-After updating the file, tell me to open Cursor Settings → Features → Tools & MCP and click Connect next to `tqx`. Once I finish OAuth, verify authorization by calling `tqx_research_explore` with `{}`.
+Follow the guide below to connect Cursor (Grok Build) to TQX MCP. Keep my existing MCP connections and guide me through browser authorization.
+https://www.tqx.ai/mcp/setup.md
 ```
+
+Sign in to TQX in your browser and approve only the permissions you need.
+
+If the sign-in page doesn’t open, go to **Cursor Settings → Features → Tools & MCP** and click **Connect** next to `tqx`. If `tqx` is missing, use the manual steps below.
 
 ## Manual installation
 
@@ -50,11 +51,11 @@ After updating the file, tell me to open Cursor Settings → Features → Tools 
 
 Open Cursor Agent (`Cmd+I` / `Ctrl+I`) in a fresh chat and send:
 
-```text
-Verify my TQX MCP connection by calling tqx_research_explore with {} and tqx_trading_access with {"request": {}}.
+```text wrap
+Call tqx_research_explore with {} and list the available TQX research actions.
 ```
 
-A successful response confirms both Streamable HTTP transport and OAuth authorization.
+If Cursor returns a list of actions, your research connection works. This check requires no trading permissions.
 
 ## Troubleshooting
 

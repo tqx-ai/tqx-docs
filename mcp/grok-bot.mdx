@@ -1,0 +1,30 @@
+---
+title: "Connect TQX to Grok Bot"
+sidebarTitle: "Grok Bot"
+icon: "/images/icons/grok-bot.png"
+description: "Install TQX in the Grok Bot personal assistant with a prompt and sign in with browser OAuth."
+keywords: ["TQX Grok Bot", "Grok Bot MCP", "Grok personal agent", "Grok MCP"]
+related: ["/mcp/overview", "/trading/mcp-tools", "/qube/mcp"]
+zh-Hant_link: /hk/mcp/grok-bot
+---
+
+## Install with a prompt (recommended)
+
+Paste this prompt into a chat with Grok Bot.
+
+```text wrap
+Follow the guide below to connect Grok Bot to TQX MCP. Keep my existing MCP connections and guide me through browser authorization.
+https://www.tqx.ai/mcp/setup.md
+```
+
+Sign in to TQX in your browser and approve only the permissions you need.
+
+## Verify the connection
+
+After authorization, return to Grok Bot and send this message.
+
+```text wrap
+Call tqx_research_explore with {} and list the available TQX research actions.
+```
+
+If Grok Bot returns a list of actions, you can start using the [Qube research tools](/qube/mcp). This check won’t start a backtest or place an order.

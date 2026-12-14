@@ -1,6 +1,6 @@
 ---
 title: Best practices
-description: 10 prompts for strategy research and backtesting.
+description: 12 prompts for market research and backtesting.
 sidebarTitle: Best practices
 zh-Hant_link: /hk/qube/prompts
 related: ["/qube/concepts/conversations", "/qube/research/info", "/qube/research/run-history"]
@@ -13,6 +13,18 @@ Choose a question, expand the prompt, and copy it into a [Qube conversation](htt
 ## Start from scratch
 
 Each prompt works in a new conversation. You don't need a saved strategy or factor.
+
+### Which was more volatile over the past month, Apple or Microsoft?
+
+Two stocks can finish the month with similar returns even if one had much bigger daily swings.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Compare Apple (AAPL) and Microsoft (MSFT) over the past month using the same trading days. Show each stock's price return and the standard deviation of its daily returns in a table. Which stock gained more or lost less? Which had bigger daily swings?
+```
+
+</Accordion>
 
 ### Can a monthly check beat buying and holding?
 
@@ -109,6 +121,20 @@ Save and validate the factor and strategy. Run the factor analysis and the backt
 ## Go deeper
 
 Continue in the original conversation or [reference a saved strategy](/qube/concepts/conversations) with `@`. If you have several backtests, specify which run to use. Try the cost comparison with a breakout strategy above, or use the five-stock momentum portfolio for the random selection test.
+
+### What changed between two backtests?
+
+Pick two completed runs from your [run history](/qube/research/run-history). The first trade where they differ can help explain a gap in returns.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Compare these two completed backtests without rerunning them. Check the saved rules, dates, costs, total return, and maximum drawdown for each run.
+
+If the results match, say so. If they differ, find the first difference in fills or account equity. Which changes in the rules or settings could explain it? Flag anything the records can't explain.
+```
+
+</Accordion>
 
 ### Why did my account barely grow despite all those trades?
 

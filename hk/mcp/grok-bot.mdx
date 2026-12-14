@@ -1,0 +1,30 @@
+---
+title: "在 Grok Bot 連接 TQX"
+sidebarTitle: "Grok Bot"
+icon: "/images/icons/grok-bot.png"
+description: "透過提示詞在 Grok Bot 個人助理安裝 TQX，再透過瀏覽器 OAuth 登入。"
+keywords: ["TQX Grok Bot", "Grok Bot MCP", "Grok 個人助理", "Grok MCP"]
+related: ["/hk/mcp/overview", "/hk/trading/mcp-tools", "/hk/qube/mcp"]
+en_link: /mcp/grok-bot
+---
+
+## 使用提示詞安裝（建議）
+
+在 Grok Bot 的對話中貼上以下提示詞。
+
+```text wrap
+請按照以下指南在 Grok Bot 連接 TQX MCP，保留現有的 MCP 連線，並引導我在瀏覽器完成授權。
+https://www.tqx.ai/mcp/setup.md
+```
+
+在瀏覽器登入 TQX，只授予你需要的權限。
+
+## 驗證連線
+
+授權後，回到 Grok Bot 傳送以下訊息。
+
+```text wrap
+請呼叫 tqx_research_explore（參數 {}），列出可用的 TQX 投研操作。
+```
+
+若 Grok Bot 傳回操作清單，就可以開始使用 [Qube 投研工具](/hk/qube/mcp)。這項檢查不會啟動回測或下單。
