@@ -67,6 +67,10 @@
                       "mcp/gemini-cli"
                     ]
                   },
+                  {
+                    "group": "Personal Agents",
+                    "pages": ["mcp/today"]
+                  },
                   "mcp/other-clients"
                 ]
               },
@@ -291,6 +295,10 @@
                       "hk/mcp/codex",
                       "hk/mcp/gemini-cli"
                     ]
+                  },
+                  {
+                    "group": "個人助理",
+                    "pages": ["hk/mcp/today"]
                   },
                   "hk/mcp/other-clients"
                 ]

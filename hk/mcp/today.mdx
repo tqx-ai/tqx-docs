@@ -1,0 +1,77 @@
+---
+title: "在 Today 連接 TQX"
+sidebarTitle: "Today"
+icon: "/images/icons/today.png"
+description: "透過瀏覽器完成 OAuth 授權，在 Today 對話中使用 TQX 執行 Qube 回測。"
+related: ["/hk/mcp/overview", "/hk/qube/mcp", "/hk/trading/mcp-tools"]
+en_link: /mcp/today
+---
+
+開啟你使用的 Today 版本。兩個版本共用同一個 TQX 伺服器，授權時請核對 **Today Private MCP** 下方顯示的網域。
+
+| 版本 | 開啟 Today | 授權頁顯示的網域 |
+| --- | --- | --- |
+| 海外版 | [today.ai](https://today.ai) | `api.today.ai` |
+| 中國大陸版 | [todayai.cn](https://todayai.cn) | `api.todayai.cn` |
+
+## 在 Today 新增 TQX
+
+<Steps>
+  <Step title="開啟自訂 MCP 設定">
+    在 Today 開啟 **設定 → 連接應用**，按右上角的 **+**。以下截圖以中國大陸版為例。
+
+    <Frame>
+      <img src="/images/mcp/today-settings.png" alt="Today 連接應用設定右上角的加號" />
+    </Frame>
+  </Step>
+  <Step title="貼上 TQX 連結">
+    選擇 **透過連結新增**，貼上完整網址。請保留末尾的 `/oauth`，讓 Today 在設定時提示你登入。
+
+    ```text
+    https://www.tqx.ai/mcp/oauth
+    ```
+
+    閱讀風險提示。如同意繼續，勾選確認方格，再按 **下一步**。
+
+    <Frame>
+      <img src="/images/mcp/today-link.png" alt="以 /mcp/oauth 結尾的自訂 MCP 連結" width="405" />
+    </Frame>
+  </Step>
+  <Step title="開始授權">
+    將 **MCP 名稱** 設為 `TQX`，按 **去授權**。完成授權後才能儲存。
+
+    <Frame>
+      <img src="/images/mcp/today-authorize.png" alt="Today 的 TQX 名稱欄位與授權按鈕" width="401" />
+    </Frame>
+  </Step>
+  <Step title="選擇授予 Today 的權限">
+    登入 TQX，按上表核對網域。若只需回測，保留 **投研** 並取消勾選 **交易**。若要讓 Today 下單或管理訂單，請先查看交易權限，再選擇允許存取的 AI 帳戶。按 **授權** 確認。
+
+    <Frame>
+      <img src="/images/mcp/today-permissions.png" alt="TQX 授權頁顯示 api.todayai.cn、投研與交易權限" width="460" />
+    </Frame>
+  </Step>
+  <Step title="儲存連線">
+    返回 Today，看到 **已授權** 後按 **儲存**。
+
+    <Frame>
+      <img src="/images/mcp/today-save.png" alt="已授權的 TQX 連線與可用的儲存按鈕" width="404" />
+    </Frame>
+  </Step>
+</Steps>
+
+## 驗證連線
+
+先請 Today 檢查連線。這一步不會啟動回測或下單。
+
+> 請使用 TQX 連線，只呼叫 `tqx_research_explore`，參數為 `{}`。列出可用的投研操作。
+
+若 Today 傳回操作清單，可在同一段對話試試回測。
+
+> 請在 TQX Qube 使用蘋果（`AAPL.NB`）最近三年的日線數據，回測四組突破策略。空倉時，若收市價高於過去 N 個交易日的最高收市價，用可用現金的 95% 買入。持倉時，若收市價低於過去 M 個交易日的最低收市價，全部賣出。計算高低位時排除當日，於下一個交易日開市時執行。分別測試 20/10、20/20、55/10 和 55/20，其他設定保持一致。比較總回報、最大回撤、成交筆數和平均持倉日數。只執行回測。
+
+<Frame>
+  <img src="/images/mcp/today-backtest.png" alt="Today 在對話中準備比較四組 Qube 回測" />
+</Frame>
+
+若 Today 顯示 **已連接** 卻從未要求授權，請檢查已儲存的網址。若網址以 `/mcp` 結尾，請用完整的 `/mcp/oauth` 網址新增連線。

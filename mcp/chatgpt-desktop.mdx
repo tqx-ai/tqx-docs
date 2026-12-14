@@ -9,28 +9,108 @@ zh-Hant_link: /hk/mcp/chatgpt-desktop
 ---
 
 <Info>
-  In ChatGPT Desktop, add the remote MCP server through the **Settings** UI. Using ChatGPT in a browser? See [ChatGPT for Web](/mcp/chatgpt-web). Using a terminal instead? See [Codex CLI](/mcp/codex).
+  In ChatGPT Desktop, connect through **Settings → MCP Servers** (recommended) or install from the plugin marketplace. Using ChatGPT in a browser? See [ChatGPT for Web](/mcp/chatgpt-web). Using a terminal instead? See [Codex CLI](/mcp/codex).
 </Info>
 
-## Manual setup
+## Setup
 
-<Steps>
-  <Step title="Open MCP server settings">
-    In ChatGPT Desktop, open **Settings → MCP Servers**.
-  </Step>
-  <Step title="Add the TQX Streamable HTTP server">
-    Add a new Streamable HTTP server with these details:
+Choose either the recommended direct MCP server setup or the plugin marketplace install.
 
-    - **Name**: `tqx`
-    - **URL**: `https://www.tqx.ai/mcp`
-  </Step>
-  <Step title="Sign in with browser OAuth">
-    Click the connection's sign-in control to open the TQX OAuth consent page in your browser. Sign in to your TQX account, approve the research and/or trading scopes you want to grant, and choose your trading account binding if enabling trading.
-  </Step>
-  <Step title="Start a fresh conversation">
-    If your open conversation does not show the new TQX tools immediately, start a new conversation in ChatGPT Desktop.
-  </Step>
-</Steps>
+<Tabs>
+  <Tab title="MCP server (recommended)">
+    Add the remote TQX MCP server directly in **Settings** for the most reliable setup.
+
+    <Steps>
+      <Step title="Open MCP server settings">
+        In ChatGPT Desktop, open **Settings → MCP Servers**.
+      </Step>
+      <Step title="Add the TQX Streamable HTTP server">
+        Add a new Streamable HTTP server with these details:
+
+        - **Name**: `tqx`
+        - **URL**: `https://www.tqx.ai/mcp`
+      </Step>
+      <Step title="Sign in to your TQX account">
+        Click the connection's sign-in control to open TQX in your browser, then log in with your TQX email/username or **Log in with Google**.
+
+        <Frame caption="Sign in to your TQX account in the browser window.">
+          ![Log in to TQX browser sign-in page](/images/mcp/tqx-oauth-login.jpg)
+        </Frame>
+      </Step>
+      <Step title="Approve permissions and select an AI Account">
+        On the **Authorize access** page, choose the **Research** and/or **Trading** permissions you want to grant, pick a single AI Account or **All trading accounts** under **Select an AI Account**, and click **Authorize**.
+
+        <Frame caption="Select the permissions and AI Account binding, then click Authorize.">
+          ![TQX OAuth Authorize access page highlighting the Select an AI Account dropdown](/images/mcp/tqx-oauth-authorize.png)
+        </Frame>
+
+        <Note>
+          The consent page displays **Codex** as the requesting app and may show an unverified-app notice for local client registration. This is expected when you started sign-in from ChatGPT Desktop.
+        </Note>
+      </Step>
+      <Step title="Start a fresh conversation">
+        If your open conversation does not show the new TQX tools immediately, start a new conversation in ChatGPT Desktop.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Plugin marketplace">
+    Install the bundled TQX plugin from `tqx-ai/tqx-ts` through ChatGPT Desktop's plugin marketplace.
+
+    <Steps>
+      <Step title="Open Add a marketplace">
+        In ChatGPT Desktop, open **Customize → Plugins**, click **Add**, and select **+ Add a marketplace**.
+
+        <Frame caption="Open Customize → Plugins, click Add, and select + Add a marketplace.">
+          ![ChatGPT Desktop Plugins view highlighting Add a marketplace](/images/mcp/chatgpt-add-marketplace-menu.png)
+        </Frame>
+      </Step>
+      <Step title="Enter the TQX marketplace repository">
+        Enter `tqx-ai/tqx-ts` in **Source**, leave **Git ref** and **Sparse paths** empty (do not type the gray `plugins/codex` placeholder), then click **Add marketplace**.
+
+        <Frame caption="Enter tqx-ai/tqx-ts in Source and leave Git ref and Sparse paths empty.">
+          ![Add plugin marketplace modal with tqx-ai/tqx-ts entered in Source](/images/mcp/chatgpt-add-marketplace-source.png)
+        </Frame>
+
+        <Warning>
+          Clicking **Add marketplace** can freeze in ChatGPT Desktop—the button spins indefinitely, **Cancel** becomes disabled, and the close button disappears. If it does not finish within ~30 seconds, quit and relaunch ChatGPT Desktop, or use the **MCP server (recommended)** tab instead. See [Troubleshooting](#troubleshooting) for recovery steps.
+        </Warning>
+      </Step>
+      <Step title="Install TQX from the Personal tab">
+        Switch to the **Personal** tab in **Customize → Plugins**, locate **TQX**, and click **`+`** to install the plugin.
+
+        <Frame caption="Switch to the Personal tab and click + next to TQX to install.">
+          ![ChatGPT Desktop Personal plugins tab with an arrow pointing to the TQX install button](/images/mcp/chatgpt-add-plugin-install.png)
+        </Frame>
+      </Step>
+      <Step title="Click Set up TQX">
+        When the **TQX is ready for use** dialog opens, click **Set up TQX** to launch browser OAuth sign-in.
+
+        <Frame caption="Click Set up TQX to begin browser OAuth authorization.">
+          ![TQX is ready for use modal with the Set up TQX button](/images/mcp/chatgpt-add-plugin-setup.png)
+        </Frame>
+      </Step>
+      <Step title="Sign in and authorize access in your browser">
+        Log in to your TQX account in the browser window, then review **Research** and **Trading** permissions, choose a single AI Account or **All trading accounts** under **Select an AI Account**, and click **Authorize**.
+
+        <Frame caption="Sign in to your TQX account in the browser window.">
+          ![Log in to TQX browser sign-in page](/images/mcp/tqx-oauth-login.jpg)
+        </Frame>
+
+        <Frame caption="Select the permissions and AI Account binding, then click Authorize.">
+          ![TQX OAuth Authorize access page highlighting the Select an AI Account dropdown](/images/mcp/tqx-oauth-authorize.png)
+        </Frame>
+
+        <Note>
+          The consent page displays **Codex** as the requesting app and may show an unverified-app notice for local client registration. This is expected when you started sign-in from ChatGPT Desktop.
+        </Note>
+      </Step>
+      <Step title="Start a fresh conversation">
+        If your open conversation does not show the new TQX tools immediately, start a new conversation in ChatGPT Desktop.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
 
 ## Verify the connection
 
@@ -43,6 +123,20 @@ Verify my TQX MCP connection by calling tqx_research_explore with {} and tqx_tra
 ## Troubleshooting
 
 <AccordionGroup>
+  <Accordion title="Add marketplace gets stuck spinning">
+    ChatGPT Desktop can hang after clicking **Add marketplace**, leaving the spinner stuck, **Cancel** disabled, and the close button hidden:
+
+    <Frame caption="Frozen Add plugin marketplace modal with Cancel disabled and no close button.">
+      ![Add plugin marketplace dialog stuck in loading state](/images/mcp/chatgpt-add-marketplace-stuck.png)
+    </Frame>
+
+    To recover:
+
+    1. Wait about 30 seconds in case GitHub is slow to respond.
+    2. Quit and relaunch ChatGPT Desktop (`Cmd + Q` on macOS, or Force Quit if unresponsive), then open **Customize → Plugins** to check whether the marketplace was already added.
+    3. If retrying still hangs, switch to the **MCP server (recommended)** tab above to connect directly via `https://www.tqx.ai/mcp`—or clone `https://github.com/tqx-ai/tqx-ts` locally and enter the local folder path in **Source**.
+  </Accordion>
+
   <Accordion title="OAuth fails with a CIMD metadata error">
     If browser authorization fails with `invalid_client_metadata`, `CIMD must return JSON`, or `CIMD fetch failed`, switch OAuth registration to Dynamic Client Registration (DCR)—or run `codex mcp login tqx --oauth-client-registration dcr` from [Codex CLI](/mcp/codex) if it shares your local MCP configuration.
   </Accordion>

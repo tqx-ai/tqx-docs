@@ -9,28 +9,108 @@ en_link: /mcp/chatgpt-desktop
 ---
 
 <Info>
-  在 ChatGPT Desktop 中，請透過 **Settings** 介面手動新增遠端 MCP 伺服器。如果你使用瀏覽器網頁版，請參閱 [ChatGPT for Web](/hk/mcp/chatgpt-web)；如果是在終端機操作，請參閱 [Codex CLI](/hk/mcp/codex)。
+  在 ChatGPT Desktop 中，建議透過 **Settings → MCP Servers** 直接新增遠端 MCP 伺服器，也可以改從插件市場安裝。如果你使用瀏覽器網頁版，請參閱 [ChatGPT for Web](/hk/mcp/chatgpt-web)；如果是在終端機操作，請參閱 [Codex CLI](/hk/mcp/codex)。
 </Info>
 
-## 手動安裝
+## 安裝方式
 
-<Steps>
-  <Step title="開啟 MCP 伺服器設定">
-    在 ChatGPT Desktop 開啟 **Settings → MCP Servers**。
-  </Step>
-  <Step title="新增 TQX Streamable HTTP 伺服器">
-    新增一個 Streamable HTTP 伺服器並填入以下資訊：
+可選擇推薦的直接 MCP 伺服器設定，或透過插件市場安裝 TQX 插件。
 
-    - **Name**：`tqx`
-    - **URL**：`https://www.tqx.ai/mcp`
-  </Step>
-  <Step title="透過瀏覽器 OAuth 登入">
-    點擊該連線的登入控制項，在瀏覽器開啟 TQX OAuth 授權頁。登入你的 TQX 帳戶，批准要授予的投研與／或交易權限範圍；若啟用交易，請選擇要綁定的交易帳戶。
-  </Step>
-  <Step title="開啟新對話">
-    如果目前對話尚未立即顯示新的 TQX 工具，請在 ChatGPT Desktop 開啟一個新對話。
-  </Step>
-</Steps>
+<Tabs>
+  <Tab title="MCP 伺服器（推薦）">
+    直接在 **Settings** 中新增遠端 TQX MCP 伺服器，流程最穩定。
+
+    <Steps>
+      <Step title="開啟 MCP 伺服器設定">
+        在 ChatGPT Desktop 開啟 **Settings → MCP Servers**。
+      </Step>
+      <Step title="新增 TQX Streamable HTTP 伺服器">
+        新增一個 Streamable HTTP 伺服器並填入以下資訊：
+
+        - **Name**：`tqx`
+        - **URL**：`https://www.tqx.ai/mcp`
+      </Step>
+      <Step title="登入 TQX 帳戶">
+        點擊該連線的登入控制項，在瀏覽器開啟 TQX 登入頁，以電子郵件／使用者名稱或 **Log in with Google** 登入。
+
+        <Frame caption="在瀏覽器視窗登入你的 TQX 帳戶。">
+          ![TQX 瀏覽器登入頁面](/images/mcp/tqx-oauth-login.jpg)
+        </Frame>
+      </Step>
+      <Step title="批准權限並選擇 AI Account">
+        在 **Authorize access** 頁面勾選要授予的 **Research** 與／或 **Trading** 權限，於 **Select an AI Account** 選擇單一交易帳戶或 **All trading accounts**，最後點擊 **Authorize**。
+
+        <Frame caption="選擇權限範圍與 AI Account 綁定後，點擊 Authorize 完成授權。">
+          ![TQX OAuth 授權頁並標示 Select an AI Account 下拉選單](/images/mcp/tqx-oauth-authorize.png)
+        </Frame>
+
+        <Note>
+          授權頁會將請求應用程式顯示為 **Codex**，並可能出現「未驗證應用程式」提示；若本次登入是由你在 ChatGPT Desktop 主動發起，此提示屬於正常現象。
+        </Note>
+      </Step>
+      <Step title="開啟新對話">
+        如果目前對話尚未立即顯示新的 TQX 工具，請在 ChatGPT Desktop 開啟一個新對話。
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="插件市場">
+    透過 ChatGPT Desktop 的插件市場從 `tqx-ai/tqx-ts` 安裝 TQX 插件。
+
+    <Steps>
+      <Step title="開啟新增插件市場">
+        在 ChatGPT Desktop 開啟 **Customize → Plugins**，點擊右上角 **Add**，然後選擇 **+ Add a marketplace**。
+
+        <Frame caption="開啟 Customize → Plugins，點擊 Add 並選擇 + Add a marketplace。">
+          ![ChatGPT Desktop Plugins 介面並標示 Add a marketplace 選項](/images/mcp/chatgpt-add-marketplace-menu.png)
+        </Frame>
+      </Step>
+      <Step title="填入 TQX 插件市場儲存庫">
+        在 **Source** 輸入 `tqx-ai/tqx-ts`，**Git ref** 與 **Sparse paths** 保持空白即可（請勿填入灰色佔位提示 `plugins/codex`），再點擊 **Add marketplace**。
+
+        <Frame caption="在 Source 輸入 tqx-ai/tqx-ts，Git ref 與 Sparse paths 保持空白即可。">
+          ![在 Add plugin marketplace 視窗的 Source 欄位輸入 tqx-ai/tqx-ts](/images/mcp/chatgpt-add-marketplace-source.png)
+        </Frame>
+
+        <Warning>
+          點擊 **Add marketplace** 在 ChatGPT Desktop 中容易卡死——按鈕會持續轉圈、**Cancel** 變灰且視窗右上角的關閉按鈕消失。如果超過約 30 秒仍未完成，請退出並重新啟動 ChatGPT Desktop，或改用上方的 **MCP 伺服器（推薦）** 分頁。詳情請參閱下方 [常見問題排解](#常見問題排解)。
+        </Warning>
+      </Step>
+      <Step title="在 Personal 分頁安裝 TQX">
+        切換至 **Customize → Plugins** 下的 **Personal** 分頁，找到 **TQX** 並點擊右側 **`+`** 安裝插件。
+
+        <Frame caption="切換至 Personal 分頁，點擊 TQX 右側的 + 進行安裝。">
+          ![ChatGPT Desktop Personal 插件分頁並標示 TQX 安裝按鈕](/images/mcp/chatgpt-add-plugin-install.png)
+        </Frame>
+      </Step>
+      <Step title="點擊 Set up TQX">
+        出現 **TQX is ready for use** 提示視窗後，點擊 **Set up TQX** 開啟瀏覽器 OAuth 登入流程。
+
+        <Frame caption="點擊 Set up TQX 開始瀏覽器 OAuth 授權。">
+          ![TQX is ready for use 視窗與 Set up TQX 按鈕](/images/mcp/chatgpt-add-plugin-setup.png)
+        </Frame>
+      </Step>
+      <Step title="在瀏覽器登入並完成授權">
+        在瀏覽器視窗登入你的 TQX 帳戶，接著檢視 **Research** 與 **Trading** 權限，於 **Select an AI Account** 選擇單一交易帳戶或 **All trading accounts**，再點擊 **Authorize**。
+
+        <Frame caption="在瀏覽器視窗登入你的 TQX 帳戶。">
+          ![TQX 瀏覽器登入頁面](/images/mcp/tqx-oauth-login.jpg)
+        </Frame>
+
+        <Frame caption="選擇權限範圍與 AI Account 綁定後，點擊 Authorize 完成授權。">
+          ![TQX OAuth 授權頁並標示 Select an AI Account 下拉選單](/images/mcp/tqx-oauth-authorize.png)
+        </Frame>
+
+        <Note>
+          授權頁會將請求應用程式顯示為 **Codex**，並可能出現「未驗證應用程式」提示；若本次登入是由你在 ChatGPT Desktop 主動發起，此提示屬於正常現象。
+        </Note>
+      </Step>
+      <Step title="開啟新對話">
+        如果目前對話尚未立即顯示新的 TQX 工具，請在 ChatGPT Desktop 開啟一個新對話。
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
 
 ## 驗證連線
 
@@ -43,6 +123,20 @@ en_link: /mcp/chatgpt-desktop
 ## 常見問題排解
 
 <AccordionGroup>
+  <Accordion title="新增插件市場（Add marketplace）卡死轉圈">
+    在 ChatGPT Desktop 點擊 **Add marketplace** 後，視窗可能會卡在載入狀態——按鈕持續轉圈、**Cancel** 變灰無法點擊，且右上角關閉按鈕消失：
+
+    <Frame caption="Add plugin marketplace 視窗卡在載入狀態，Cancel 變灰且沒有關閉按鈕。">
+      ![Add plugin marketplace 視窗卡死在載入轉圈狀態](/images/mcp/chatgpt-add-marketplace-stuck.png)
+    </Frame>
+
+    恢復方式：
+
+    1. 先等待約 30 秒，排除 GitHub 連線較慢的情況。
+    2. 退出並重新啟動 ChatGPT Desktop（macOS 可按 `Cmd + Q`，若無回應則強制結束），重開後進入 **Customize → Plugins** 確認插件市場是否其實已加入成功。
+    3. 如果重試後依然卡死，建議改用上方 **MCP 伺服器（推薦）** 分頁直接連接 `https://www.tqx.ai/mcp`；或先在本機執行 `git clone https://github.com/tqx-ai/tqx-ts`，再於 **Source** 填入本機資料夾路徑。
+  </Accordion>
+
   <Accordion title="OAuth 出現 CIMD 中繼資料錯誤">
     若瀏覽器授權失敗並出現 `invalid_client_metadata`、`CIMD must return JSON` 或 `CIMD fetch failed`，請切換至動態用戶端註冊（DCR），或在共用本機 MCP 設定的 [Codex CLI](/hk/mcp/codex) 執行 `codex mcp login tqx --oauth-client-registration dcr`。
   </Accordion>

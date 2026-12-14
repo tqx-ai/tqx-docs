@@ -1,0 +1,77 @@
+---
+title: "Connect TQX to Today"
+sidebarTitle: "Today"
+icon: "/images/icons/today.png"
+description: "Connect Today to TQX with browser OAuth and run a Qube backtest from a chat."
+related: ["/mcp/overview", "/qube/mcp", "/trading/mcp-tools"]
+zh-Hant_link: /hk/mcp/today
+---
+
+Open the edition you use. Both editions use the same TQX server, but the domain shown under **Today Private MCP** on the TQX authorization page differs.
+
+| Edition | Open Today | Domain to check before you authorize |
+| --- | --- | --- |
+| International | [today.ai](https://today.ai) | `api.today.ai` |
+| Mainland China | [todayai.cn](https://todayai.cn) | `api.todayai.cn` |
+
+## Add TQX in Today
+
+<Steps>
+  <Step title="Open the custom MCP setup">
+    In Today, open **Settings → Connected apps** and click **+** in the upper right. The screenshots show the mainland China edition.
+
+    <Frame>
+      <img src="/images/mcp/today-settings.png" alt="The plus button in Today’s connected apps settings" />
+    </Frame>
+  </Step>
+  <Step title="Paste the TQX link">
+    Choose **Add via link** and paste the full URL. Keep `/oauth` at the end so Today asks you to sign in during setup.
+
+    ```text
+    https://www.tqx.ai/mcp/oauth
+    ```
+
+    Review the risk notice. If you agree, check the box and click **Next**.
+
+    <Frame>
+      <img src="/images/mcp/today-link.png" alt="Custom MCP link ending in /mcp/oauth" width="405" />
+    </Frame>
+  </Step>
+  <Step title="Start authorization">
+    Set the MCP name to `TQX` and click **Authorize**. **Save** stays disabled until you finish authorization.
+
+    <Frame>
+      <img src="/images/mcp/today-authorize.png" alt="TQX name and OAuth authorization button in Today" width="401" />
+    </Frame>
+  </Step>
+  <Step title="Choose what Today can access">
+    Sign in to TQX and check that the domain matches your edition in the table above. For backtests, keep **Research** selected and clear **Trading**. If you want Today to place or manage orders, review **Trading** and choose which AI account it can access. Click **Authorize** to confirm.
+
+    <Frame>
+      <img src="/images/mcp/today-permissions.png" alt="TQX consent page showing api.todayai.cn and the Research and Trading permission groups" width="460" />
+    </Frame>
+  </Step>
+  <Step title="Save the connection">
+    Return to Today. When the status reads **Authorized**, click **Save**.
+
+    <Frame>
+      <img src="/images/mcp/today-save.png" alt="Authorized connection with the Save button enabled" width="404" />
+    </Frame>
+  </Step>
+</Steps>
+
+## Verify the connection
+
+Ask Today to check the connection without starting a backtest or placing an order.
+
+> Use the TQX connection to call only `tqx_research_explore` with `{}`. List the available research actions.
+
+If Today returns a list of actions, try a research task in the same chat.
+
+> In TQX Qube, backtest four breakout strategies on three years of daily Apple (`AAPL.NB`) data. Buy with 95% of available cash when the close exceeds the highest close of the previous N trading days. Sell the entire position when the close falls below the lowest close of the previous M trading days. Exclude today from both windows and execute at the next open. Test 20/10, 20/20, 55/10 and 55/20 with all other settings held constant. Compare total return, maximum drawdown, trade count and average holding period. Run backtests only.
+
+<Frame>
+  <img src="/images/mcp/today-backtest.png" alt="Today preparing a comparison of four Qube backtests in chat" />
+</Frame>
+
+If Today shows **Connected** but never asks you to authorize, check the saved URL. Add a connection with the full `/mcp/oauth` URL if the existing one ends in `/mcp`.
