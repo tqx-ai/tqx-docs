@@ -119,7 +119,7 @@
             "groups": [
               {
                 "group": "Start with Qube",
-                "pages": ["qube"]
+                "pages": ["qube", "qube/prompts"]
               },
               {
                 "group": "Concepts",
@@ -344,7 +344,7 @@
             "groups": [
               {
                 "group": "開始使用 Qube",
-                "pages": ["hk/qube"]
+                "pages": ["hk/qube", "hk/qube/prompts"]
               },
               {
                 "group": "核心概念",

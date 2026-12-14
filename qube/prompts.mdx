@@ -1,0 +1,197 @@
+---
+title: Best practices
+description: 10 prompts for strategy research and backtesting.
+sidebarTitle: Best practices
+zh-Hant_link: /hk/qube/prompts
+related: ["/qube/concepts/conversations", "/qube/research/info", "/qube/research/run-history"]
+---
+
+Choose a question, expand the prompt, and copy it into a [Qube conversation](https://www.tqx.ai/qube). You can change the stocks or dates. Backtests only show past performance.
+
+![A researcher asks Qube a question and compares the strategy and benchmark curves under a magnifying glass.](/images/qube/prompts/research.webp)
+
+## Start from scratch
+
+Each prompt works in a new conversation. You don't need a saved strategy or factor.
+
+### Can a monthly check beat buying and holding?
+
+Moving to cash could help you avoid a downturn. It could also leave you on the sidelines during a rebound. Compare both approaches on the same stock to see what you gained and missed.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Use the last five years of daily Apple (AAPL.NB) data to build and backtest two strategies.
+
+For the first strategy, calculate the trailing 20-trading-day return after the close on the last trading day of each month. Hold Apple if the return is positive and cash otherwise. Make any changes at the next trading day's open.
+For the second strategy, buy Apple at the start of the test and hold it through the end.
+
+Use the same dates, starting capital, target position size, and trading costs. State the assumptions, save and validate both strategies, then run the backtests.
+Compare total return, maximum drawdown, and days invested in a table. Find one decline the first strategy avoided and one rebound it missed. Say if you can't find an example of either.
+```
+
+</Accordion>
+
+### Does entry or exit timing matter more for a breakout strategy?
+
+Waiting for a 55-day high usually takes longer than waiting for a 20-day high. Change one rule at a time to see how much each decision affected the result.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Use the last three years of daily Apple (AAPL.NB) data to build and backtest four breakout strategies.
+
+When holding cash, buy if today's close is above the highest close of the previous N trading days. When holding shares, sell all of them if today's close is below the lowest close of the previous M trading days. Exclude today from both windows and trade at the next session's open.
+Test four N/M combinations (20/10, 20/20, 55/10, and 55/20). Use 95% of available cash for each purchase. Keep all other settings identical.
+
+Save and validate each version, run the backtests, and compare total return, maximum drawdown, number of fills, and average holding period.
+Compare pairs that differ by just one rule. Use actual trades with different fill dates to explain what happened when the strategy bought or sold later.
+```
+
+</Accordion>
+
+### Do Hong Kong stocks keep rising after opening higher?
+
+When a stock opens above yesterday's close, part of the move has already happened. Separate the overnight gain from what happens after the open.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Use the last two years of daily Hong Kong stock data to create and analyze an opening gap factor. Calculate today's open divided by the previous trading day's close, minus one.
+
+Each day, sort stocks into five groups from the smallest to the largest gap. Use a one-trading-day analysis period. Tell me which two prices define the forward return and check that it excludes the overnight move before the signal.
+Compare each group's average forward return and percentage of positive returns. Report the number of valid sample days, mean IC, and mean Rank IC. Explain these measures in plain English.
+
+Do larger gaps up lead to higher returns? Do stocks rebound after opening lower? If the evidence is too weak to tell, explain why.
+```
+
+</Accordion>
+
+### How much risk do you spread by holding 5, 10, or 20 stocks?
+
+![Two baskets each hold five stocks. One contains only chipmakers, the other spans five industries.](/images/qube/prompts/diversification.webp)
+
+Both baskets hold five stocks. The one on the left holds only chipmakers. The other spans five industries. When you add more stocks, does one industry still account for most of the losses during the biggest decline?
+
+<Accordion title="View full prompt">
+
+```text wrap
+Build three monthly momentum strategies using the last four years of daily US equity data.
+At each month-end, start with a predefined list of US stocks. Select the 30 with the highest average daily dollar volume over the previous 63 trading days using only data available at the time. Document where the initial list came from and any bias it could introduce.
+
+Call the current month t. Rank the 30 stocks by return from the end of month t−6 to the end of month t−1, skipping the most recent month. Hold the top 5, 10, or 20 at equal weights. Use all 30 at equal weights as a benchmark, rebalanced on the same schedule.
+Use identical capital, execution rules, and costs. Save and validate the strategies, then run the backtests.
+
+Compare annualized return, maximum drawdown, and Sharpe ratio over the first three years. Check the same rules on the final year without changing any parameters.
+Show the periods separately. Identify the stocks that lost the most during each portfolio's largest drawdown. Compare industry concentration if the data is available.
+```
+
+</Accordion>
+
+### Do the past six months' winners keep winning?
+
+First, check whether past returns help rank stocks by how well they do next. Then see how a portfolio of the top picks performs after costs. The two tests can give different answers.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Use the last five years of daily US equity data to build a six-month momentum factor and a strategy that trades on the same factor.
+Every 10 trading days, take US stocks priced at $5 or more and select the top 500 by average daily dollar volume over the past 20 trading days. Use only data available on each date and check for stock splits that distort returns.
+
+Rank stocks by their trailing 126-trading-day return. Split them into five groups and analyze returns over the next 10 trading days. Report group returns, mean IC, mean Rank IC, and IC IR. Explain how consistently the rankings predict returns.
+Hold the top 10 stocks at equal weights with at most two per industry. Rebalance every 10 trading days. If industry data is missing, ask me how to proceed before running the strategy.
+
+Save and validate the factor and strategy. Run the factor analysis and the backtest. Compare the group results with the portfolio's net return, maximum drawdown, and turnover. Explain what could account for the differences.
+```
+
+</Accordion>
+
+## Go deeper
+
+Continue in the original conversation or [reference a saved strategy](/qube/concepts/conversations) with `@`. If you have several backtests, specify which run to use. Try the cost comparison with a breakout strategy above, or use the five-stock momentum portfolio for the random selection test.
+
+### Why did my account barely grow despite all those trades?
+
+If each order buys just one share, even a big price move can have little effect on your account. Start by checking how much of your cash the strategy actually invested.
+
+<Accordion title="View full prompt">
+
+```text wrap
+My breakout strategy completed a backtest with several fills, but the total return is close to zero. Check the fills, market value of holdings, cash balance, and fees for this run.
+
+Pick three purchases. Show the share count, trade value, and percentage of account equity invested in each purchase. Check for rejected orders and long stretches of idle cash.
+If the strategy buys one share at a time, keep the original and create a separate version that spends 99% of available cash per purchase. Keep all other settings the same and run the backtest.
+Compare capital usage, return, and maximum drawdown. If the strategy already sizes purchases as a percentage of cash, use the trading records to investigate other explanations.
+```
+
+</Accordion>
+
+### How much are trading fees costing me?
+
+![A receipt separates the coins paid in fees from the smaller stack the investor keeps.](/images/qube/prompts/fees.webp)
+
+The coins on the receipt are the fees you paid. Run the same strategy at three fee levels to see how much you keep. Check the fills to see whether higher fees also changed which orders went through.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Use the strategy and dates from this backtest. Preserve the saved settings and run three additional backtests with one-way fees of 0.5, 10, and 25 basis points (one basis point is 0.01%). Set slippage to zero in all three runs and keep everything else identical.
+
+Explain how the fee rates map to platform settings. Verify each effective rate by dividing the fees charged by the traded value in the fill records.
+Compare total fees, total return, annualized return, maximum drawdown, and number of fills. Show the difference in total return from the lowest fee level in percentage points.
+If fill dates, prices, or quantities changed, explain their impact separately before attributing the difference to fees.
+```
+
+</Accordion>
+
+### Does momentum beat random stock selection?
+
+Take the five-stock momentum portfolio and draw five stocks at random from the same pool each month. Start with 20 runs to see whether a larger experiment is worth the cost.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Use my monthly top-five momentum backtest as the reference. Verify the 30 eligible stocks for each month and the actual execution rules. If you can't reconstruct the monthly lists, stop and tell me what's missing.
+
+Each month, randomly draw five distinct stocks from that month's list and hold them at equal weights. Keep the dates, capital, rebalance timing, settlement rules, and trading costs the same as the original.
+Run 20 random backtests first. Record the random seeds and the number of successful runs. Ask for my approval before expanding to 200 runs.
+
+Plot the distribution of annualized returns and mark the original strategy's result. Compare its maximum drawdown, Sharpe ratio, and turnover with the random portfolios' medians. Count how many runs it beat and explain how sample size and trading costs affect the conclusion.
+```
+
+</Accordion>
+
+### Which stocks caused the biggest drop in my portfolio?
+
+![A blue line drops from the first peak to the valley and climbs back to the same height. A yellow arrow marks the depth of the decline.](/images/qube/prompts/drawdown.webp)
+
+The yellow arrow shows the drop from the previous peak to the trough. The second flag marks the recovery. To find out which stocks drove the decline, check daily holdings, including positions sold along the way.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Analyze this completed portfolio backtest without changing the strategy or starting a new run.
+Use daily account equity to find the peak and trough of the largest drawdown and the date equity recovered to its previous peak. Say if it hadn't recovered by the end of the test.
+
+Use daily holdings and fills during the decline to calculate each stock's contribution to the loss. Include positions sold during that period. List the five largest losses and show how many percentage points each took off the portfolio's return.
+Reconcile stock gains and losses, fees, and other cash flows with the change in account equity. Show any unexplained difference. If records are missing, identify them and avoid extrapolating from the final holdings.
+```
+
+</Accordion>
+
+### Would my Hong Kong grid strategy work without hindsight?
+
+Today's stock list may leave out companies that have since delisted. Reconstruct what you could have known at the start of each quarter to see which decisions would have changed.
+
+<Accordion title="View full prompt">
+
+```text wrap
+Audit my Hong Kong grid strategy and this backtest. Check the stock universe, selection signals, grid center, and spacing. Identify when each input first became available and flag any decisions that used information unavailable at the time.
+
+Keep the original and create a separate version. Build the initial stock list from information available before the test began. Each quarter, reselect stocks and recalculate grid settings using only completed trading days available at that point. Save each quarter's picks and the reasons for including them.
+Run the backtest with the same dates, starting capital, execution rules, and costs. Compare total return, maximum drawdown, number of fills, and profit or loss by stock.
+
+Explain which differences reflect changed selection rules and which could reflect the original strategy using future information. If historical data for delisted stocks is unavailable, explain what bias may remain.
+```
+
+</Accordion>
