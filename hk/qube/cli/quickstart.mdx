@@ -35,6 +35,8 @@ tqx status --json
 
 npm 發行版需要 Node.js 22.18 或更新版本。你也可以從 [TQX Releases](https://github.com/tqx-ai/tqx-ts/releases) 下載獨立執行檔。投研請求使用 [API Key](https://www.tqx.ai/user-center?tab=dev-settings)。連線設定及服務地址錯誤請依照 [安裝指南的疑難排解](https://github.com/tqx-ai/tqx-ts/blob/main/INSTALL.md#troubleshooting) 處理。
 
+新 API Key 必須授予**個人資料**（`profile:read`）及至少一項業務權限。執行 `tqx whoami --json` 即可查看你的用戶 ID、暱稱、頭像網址及電郵地址。舊密鑰保留原有權限。如需讀取個人資料，請建立新密鑰。
+
 ## 第一個因子流程
 
 ```bash

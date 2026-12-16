@@ -35,6 +35,8 @@ tqx status --json
 
 Node.js 22.18 or newer is required for the npm distribution. Standalone executables are also available from the [TQX releases](https://github.com/tqx-ai/tqx-ts/releases). Research requests use an [API key](https://www.tqx.ai/user-center?tab=dev-settings). For connection setup and service-address errors, follow the [installation guide's troubleshooting steps](https://github.com/tqx-ai/tqx-ts/blob/main/INSTALL.md#troubleshooting).
 
+New API keys require **Profile** (`profile:read`) and at least one business permission. Run `tqx whoami --json` to read your user ID, username, avatar URL and email address. Older keys keep their existing permissions. Create a new key if you need profile access.
+
 ## First factor workflow
 
 ```bash
