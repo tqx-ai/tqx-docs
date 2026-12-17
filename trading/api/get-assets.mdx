@@ -39,6 +39,7 @@ The JSON envelope contains `code` (string; `"0"` means success), `message` (stri
 | --- | --- | --- |
 | `account_id` | string | Trading account identifier. |
 | `mode` | `LIVE` or `PAPER` | Account execution mode. |
+| `broker` | string (optional) | Non-empty broker identifier, such as `huatai`, `tiger`, or `panda_longport`. New values may be added. Omitted for `PAPER` accounts and `LIVE` accounts without a broker mapping. |
 | `base_currency` | string | Currency used for account-level totals. |
 | `total_assets` | string | Total account assets, represented as a decimal string. |
 | `cash` | string or `null` | Total cash of the whole account, expressed in `base_currency`. |

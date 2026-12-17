@@ -39,6 +39,7 @@ JSON envelope 包含 `code`（string；`"0"` 表示成功）、`message`（strin
 | --- | --- | --- |
 | `account_id` | string | 交易帳戶識別碼。 |
 | `mode` | `LIVE` 或 `PAPER` | 帳戶執行模式。 |
+| `broker` | string（可選） | 實盤券商識別碼，例如 `huatai`、`tiger` 或 `panda_longport`。此欄位為非空字串，日後可能新增其他值。`PAPER` 帳戶及尚未設定券商識別碼的 `LIVE` 帳戶會省略此欄位。 |
 | `base_currency` | string | 帳戶總額使用的貨幣。 |
 | `total_assets` | string | 帳戶總資產，以十進制字串表示。 |
 | `cash` | string 或 `null` | 整個帳戶的現金總額，以 `base_currency` 表示。 |
