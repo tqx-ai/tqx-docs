@@ -1,0 +1,296 @@
+---
+title: OAuth integrations (UAT)
+description: "Connect a trusted backend application to the TQX UAT environment with user-authorized OAuth 2.1 tokens."
+zh-Hant_link: /hk/uat/oauth/trusted-client
+related:
+  [
+    "/qube/sdk/overview",
+    "/qube/api/factors",
+    "/trading/info",
+    "/trading/api/get-assets",
+  ]
+---
+
+Use this guide when your backend has been provisioned as a trusted TQX OAuth client in the **UAT environment** and needs to call TQX UAT resource APIs on behalf of a user.
+
+This integration uses the OAuth 2.1 authorization code flow with PKCE. The access token is **user-level**: it represents the user's approval for your application to access a specific TQX UAT resource with specific scopes.
+
+<Info>
+  This page documents the **UAT environment** (`https://tqx-oauth.uatpandaai.com` and `https://tqxtest.uatpandaai.com`). UAT clients, credentials, consent sessions, and tokens are isolated from production and cannot be reused across environments.
+</Info>
+
+<Warning>
+  This guide is for confidential backend applications. Do not put a client secret, authorization code, access token, or refresh token in browser JavaScript, a mobile app, or a public repository.
+</Warning>
+
+## Before you start
+
+Contact TQX operations to receive your UAT credentials:
+
+- `client_id`
+- `client_secret`
+- The exact `redirect_uri` registered for your UAT application
+- The TQX UAT resource that your application is allowed to request
+
+The public client-registration endpoint is not a trusted-client provisioning interface. An authorization request only succeeds when its `redirect_uri` exactly matches one of the URIs registered for your UAT client.
+
+Keep the client secret in your backend's secret store. Never expose it to a user agent.
+
+## Endpoints
+
+Use the TQX UAT authorization server endpoints below:
+
+| Endpoint | URL |
+| --- | --- |
+| Authorization | `https://tqx-oauth.uatpandaai.com/oauth/authorize` |
+| Token | `https://tqx-oauth.uatpandaai.com/oauth/token` |
+
+Use the authorization server metadata endpoint to verify the UAT issuer configuration:
+
+```text
+https://tqx-oauth.uatpandaai.com/.well-known/oauth-authorization-server
+```
+
+## Authorization code flow
+
+### 1. Create the authorization request
+
+Your backend should generate a high-entropy `state` and a PKCE `code_verifier` for every sign-in attempt. Derive the challenge as follows:
+
+```text
+code_challenge = BASE64URL(SHA256(code_verifier))
+```
+
+Use the `S256` code challenge method. Store `state` and `code_verifier` in the user's short-lived sign-in session. Do not put the client secret in the authorization URL.
+
+Redirect the user's browser to the UAT authorization endpoint with these parameters:
+
+```text
+client_id=<YOUR_CLIENT_ID>
+redirect_uri=<REGISTERED_REDIRECT_URI>
+response_type=code
+resource=<RESOURCE_URL>
+scope=<SPACE_SEPARATED_SCOPES>
+code_challenge=<PKCE_CODE_CHALLENGE>
+code_challenge_method=S256
+state=<RANDOM_STATE>
+```
+
+For example, construct the URL on your backend instead of concatenating unescaped values:
+
+```text
+https://tqx-oauth.uatpandaai.com/oauth/authorize?client_id=<YOUR_CLIENT_ID>&redirect_uri=<URL_ENCODED_REDIRECT_URI>&response_type=code&resource=<URL_ENCODED_RESOURCE>&scope=<URL_ENCODED_SCOPES>&code_challenge=<PKCE_CODE_CHALLENGE>&code_challenge_method=S256&state=<RANDOM_STATE>
+```
+
+`resource` selects the audience of the access token. `scope` selects the permissions shown on the TQX UAT consent page (`https://tqxtest.uatpandaai.com`). The requested scopes must be supported by the selected resource and allowed for your client.
+
+### 2. Let the user approve access
+
+TQX redirects the user to the UAT consent page on `https://tqxtest.uatpandaai.com`. The page shows the registered name of your application and the requested permissions. The user must sign in to their UAT account and approve the requested scopes.
+
+For trading access, the user may also need to authorize a UAT trading account or account set. A client secret does not grant trading access by itself.
+
+### 3. Handle the callback
+
+After approval, TQX redirects to your registered URI with parameters like these:
+
+```text
+code=<AUTHORIZATION_CODE>
+state=<ORIGINAL_STATE>
+iss=https%3A%2F%2Ftqx-oauth.uatpandaai.com
+```
+
+Your backend must:
+
+1. Verify that `state` matches the value stored for this sign-in attempt.
+2. Verify that `iss` is `https://tqx-oauth.uatpandaai.com` (the expected TQX UAT authorization server issuer).
+3. Keep the authorization code on the backend.
+4. Exchange the code immediately. Authorization codes are short-lived and single-use.
+
+If the user denies access, the callback contains an OAuth error such as `error=access_denied` instead of a code. Do not attempt a token exchange in that case.
+
+## Exchange the code for a user access token
+
+Call the UAT token endpoint from your backend. Authenticate the confidential client with HTTP Basic authentication:
+
+```http
+POST /oauth/token HTTP/1.1
+Host: tqx-oauth.uatpandaai.com
+Authorization: Basic base64(<YOUR_CLIENT_ID>:<YOUR_CLIENT_SECRET>)
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&code=<AUTHORIZATION_CODE>&redirect_uri=<URL_ENCODED_REDIRECT_URI>&code_verifier=<PKCE_CODE_VERIFIER>
+```
+
+The `redirect_uri` in this request must be the same registered URI used in the authorization request. The `code_verifier` must be the original verifier that produced the authorization request's challenge.
+
+A successful response has this shape:
+
+```json
+{
+  "access_token": "<ACCESS_TOKEN>",
+  "token_type": "Bearer",
+  "expires_in": 2592000,
+  "refresh_token": "<REFRESH_TOKEN>",
+  "scope": "profile:read research:read"
+}
+```
+
+The response values are illustrative. Always use the returned `expires_in`, `scope`, and token strings.
+
+The access token is user-level and is bound to:
+
+- The TQX UAT user who approved the consent request
+- Your `client_id`
+- The selected UAT resource
+- The scopes that the user approved
+- Any trading account authorization selected during consent
+
+Standard authorization-code tokens do not use the MCP token-exchange `act` or `delegated_client_id` claims.
+
+Store the access token and refresh token in a backend-only credential store. Do not put either token in a URL or log them.
+
+## Choose a resource and scopes
+
+Each access token is issued for one resource. Request separate tokens only when your application needs both the Research and Trading resources.
+
+If your application only needs the user's profile and trading capabilities, request one Trading token with `profile:read` and the required trading scopes.
+
+### Research resource
+
+```text
+resource=https://tqxtest.uatpandaai.com/tqxApi
+```
+
+Available scopes:
+
+- `profile:read` — read the signed-in user's profile through the resource's user-information endpoint
+- `research:read` — read research resources
+- `research:write` — create or update research resources
+- `research:run` — run research tasks
+
+The `profile:read` scope alone is not a research workflow. Request it together with the business scopes your application needs.
+
+### Trading resource
+
+```text
+resource=https://tqxtest.uatpandaai.com/openapi
+```
+
+Available scopes:
+
+- `profile:read` — read the signed-in user's profile
+- `trade:read` — read trading account and market activity permitted for the user
+- `order:write` — place, modify, or cancel orders where the user and account authorization permit it
+- `ranking:read` — read ranking data available to the user
+
+If your application needs both the user's profile and trading capabilities, request them together:
+
+```text
+resource=https://tqxtest.uatpandaai.com/openapi
+scope=profile:read trade:read order:write
+```
+
+`profile:read` does not grant access to trading accounts. Trading requests also require the relevant trading scope and the account authorization selected by the user. The same Trading access token can call `GET /tqxApi/user/info` and the permitted Trading APIs.
+
+Do not use a Research access token with the Trading resource, or a Trading access token with the Research resource. The resource server validates the token audience.
+
+## Call a resource API
+
+Send the access token as a Bearer token to `tqxtest.uatpandaai.com`. Use the API path documented for the selected resource.
+
+### Research request
+
+```http
+GET /tqxApi/qube/api/<RESEARCH_API_PATH> HTTP/1.1
+Host: tqxtest.uatpandaai.com
+Authorization: Bearer <RESEARCH_ACCESS_TOKEN>
+Accept: application/json
+```
+
+See the [Qube API reference](/qube/api/factors) for resource-specific request and response formats.
+
+### Trading request
+
+```http
+GET /openapi/v1/trading/account HTTP/1.1
+Host: tqxtest.uatpandaai.com
+Authorization: Bearer <TRADING_ACCESS_TOKEN>
+Accept: application/json
+```
+
+See the [UAT Trading OpenAPI reference](https://tqxtest.uatpandaai.com/openapi/v1/scalar), [Trading API overview](/trading/info), and [account assets endpoint](/trading/api/get-assets) for request and response formats.
+
+### Read the user's profile
+
+Call `GET /tqxApi/user/info` on `tqxtest.uatpandaai.com` with either a Research or Trading access token that includes the `profile:read` scope:
+
+```http
+GET /tqxApi/user/info HTTP/1.1
+Host: tqxtest.uatpandaai.com
+Authorization: Bearer <ACCESS_TOKEN>
+Accept: application/json
+```
+
+A successful response returns the minimal profile fields projected by the gateway:
+
+```json
+{
+  "code": "0",
+  "timestamp": 1700000000000,
+  "data": {
+    "id": 42,
+    "email": "alice@example.com",
+    "username": "alice",
+    "avatarUrl": "https://cdn.example.com/avatars/alice.png"
+  }
+}
+```
+
+- `data.id` is the TQX user ID; `email`, `username`, and `avatarUrl` may be `null` if not set.
+- Only exact `GET /tqxApi/user/info` (without a trailing slash) is accepted for OAuth Bearer tokens; other `/user/**` endpoints and HTTP methods are rejected.
+- If the token does not include `profile:read`, the gateway returns `403 Forbidden` (`insufficient_scope`).
+
+## Refresh an access token
+
+When the access token expires, use the refresh token from the previous response. Authenticate the client with the same HTTP Basic method:
+
+```http
+POST /oauth/token HTTP/1.1
+Host: tqx-oauth.uatpandaai.com
+Authorization: Basic base64(<YOUR_CLIENT_ID>:<YOUR_CLIENT_SECRET>)
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token&refresh_token=<REFRESH_TOKEN>
+```
+
+The server rotates refresh tokens. Replace the stored refresh token with the one returned by the latest response, and update the access token atomically.
+
+A refresh does not add scopes or change the user, client, resource, or approved account authorization. If refresh fails with `invalid_grant`, stop retrying and send the user through the authorization flow again.
+
+## Handle errors
+
+Your integration should handle these OAuth errors explicitly:
+
+| Error | Meaning | What to do |
+| --- | --- | --- |
+| `invalid_client` | Client authentication failed. | Check the Basic credentials and keep the secret on the backend. |
+| `invalid_grant` | The code, verifier, redirect URI, or refresh token is invalid or expired. | Start a new authorization flow. Do not retry the same code indefinitely. |
+| `invalid_scope` | The requested or approved scope is not supported or permitted. | Request only the scopes available for the selected resource. |
+| `invalid_target` | The resource is missing, malformed, or does not match the authorization. | Use the canonical UAT resource URL and request a new token if needed. |
+| `access_denied` | The user did not approve the request or the web session is no longer valid. | Show an appropriate sign-in message and let the user retry. |
+
+Resource APIs can also return authorization errors after token issuance. Treat an expired or revoked token as a reason to refresh or restart authorization, not as a reason to broaden the requested scopes automatically.
+
+## Security checklist
+
+- Use authorization code flow with PKCE `S256` for every authorization request.
+- Generate and verify a fresh, high-entropy `state` value for every request.
+- Validate the callback issuer (`https://tqx-oauth.uatpandaai.com`) and exact registered `redirect_uri`.
+- Use HTTPS for non-loopback redirect URIs and all backend requests to UAT endpoints.
+- Send the client secret through HTTP Basic to the token endpoint, never in a URL.
+- Keep client credentials, codes, and tokens in backend-only storage.
+- Redact authorization headers and token responses from logs, traces, and error reports.
+- Use each token only with the UAT resource for which it was issued.
+- Request the smallest set of scopes required for the operation.
+- Do not retry `invalid_grant` forever. Start a new user authorization flow when the grant is no longer valid.

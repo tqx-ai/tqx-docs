@@ -1,0 +1,264 @@
+---
+title: OAuth 整合
+description: "透過使用者授權的 OAuth 2.1 token，讓受信任的後端應用程式連接 TQX。"
+en_link: /oauth/trusted-client
+related:
+  [
+    "/hk/qube/sdk/overview",
+    "/hk/qube/api/factors",
+    "/hk/trading/info",
+    "/hk/trading/api/get-assets",
+  ]
+---
+
+當你的後端已由 TQX 建立為受信任的 OAuth client，並需要代表使用者呼叫 TQX 資源 API 時，請使用本指南。
+
+此整合使用 OAuth 2.1 授權碼流程及 PKCE。Access token 是**使用者級別** token，代表使用者同意你的應用程式，以指定 scopes 存取指定的 TQX 資源。
+
+<Warning>
+  本指南適用於機密後端應用程式。請勿把 client secret、授權碼、access token 或 refresh token 放入瀏覽器 JavaScript、手機應用程式或公開儲存庫。
+</Warning>
+
+## 開始前的準備
+
+請向 TQX 營運團隊取得：
+
+- `client_id`
+- `client_secret`
+- 已為你的應用程式登記的完整 `redirect_uri`
+- 你的應用程式可以申請的 TQX resource
+
+公開的 client 註冊端點不是受信任 client 的建立介面。授權請求只有在 `redirect_uri` 與 client 已登記的 URI 完全相符時才會成功。
+
+請把 client secret 存放在後端的 secret store 中，絕不可暴露給使用者代理程式。
+
+## 端點
+
+使用以下 TQX authorization server 端點：
+
+| 端點 | URL |
+| --- | --- |
+| Authorization | `https://oauth.tqx.ai/oauth/authorize` |
+| Token | `https://oauth.tqx.ai/oauth/token` |
+
+如果部署使用不同的 issuer，請使用 authorization server metadata 端點：
+
+```text
+https://oauth.tqx.ai/.well-known/oauth-authorization-server
+```
+
+## 授權碼流程
+
+### 1. 建立授權請求
+
+你的後端應為每次登入嘗試產生高熵 `state` 和 PKCE `code_verifier`。按以下方式計算 challenge：
+
+```text
+code_challenge = BASE64URL(SHA256(code_verifier))
+```
+
+使用 `S256` code challenge method。把 `state` 和 `code_verifier` 存在使用者本次登入流程的短期 session 中。不要把 client secret 放入授權 URL。
+
+將使用者的瀏覽器重新導向至 authorization endpoint，並附上以下參數：
+
+```text
+client_id=<YOUR_CLIENT_ID>
+redirect_uri=<REGISTERED_REDIRECT_URI>
+response_type=code
+resource=<RESOURCE_URL>
+scope=<SPACE_SEPARATED_SCOPES>
+code_challenge=<PKCE_CODE_CHALLENGE>
+code_challenge_method=S256
+state=<RANDOM_STATE>
+```
+
+請在後端建立 URL，並正確進行 URL encoding，不要直接串接未編碼的值：
+
+```text
+https://oauth.tqx.ai/oauth/authorize?client_id=<YOUR_CLIENT_ID>&redirect_uri=<URL_ENCODED_REDIRECT_URI>&response_type=code&resource=<URL_ENCODED_RESOURCE>&scope=<URL_ENCODED_SCOPES>&code_challenge=<PKCE_CODE_CHALLENGE>&code_challenge_method=S256&state=<RANDOM_STATE>
+```
+
+`resource` 決定 access token 的 audience。`scope` 決定 TQX 同意頁面顯示的權限。請求的 scopes 必須由所選 resource 支援，並且獲 client 允許。
+
+### 2. 讓使用者同意存取
+
+TQX 會把使用者重新導向到同意頁面。頁面會顯示你的應用程式登記名稱及請求的權限。使用者必須登入並同意所要求的 scopes。
+
+若要使用交易功能，使用者可能還需要授權交易帳戶或帳戶集合。Client secret 本身不會授予交易權限。
+
+### 3. 處理 callback
+
+同意後，TQX 會把使用者重新導向至已登記的 URI，並附上類似以下參數：
+
+```text
+code=<AUTHORIZATION_CODE>
+state=<ORIGINAL_STATE>
+iss=https%3A%2F%2Foauth.tqx.ai
+```
+
+你的後端必須：
+
+1. 確認 `state` 與本次登入流程儲存的值相同。
+2. 確認 `iss` 是預期的 TQX authorization server issuer。
+3. 只在後端處理授權碼。
+4. 立即兌換授權碼。授權碼有效時間短，而且只能使用一次。
+
+如果使用者拒絕授權，callback 會包含 `error=access_denied` 等 OAuth error，而不是 code。此時不要嘗試兌換 token。
+
+## 用授權碼換取使用者 access token
+
+從後端呼叫 token endpoint，並使用 HTTP Basic 驗證機密 client：
+
+```http
+POST /oauth/token HTTP/1.1
+Host: oauth.tqx.ai
+Authorization: Basic base64(<YOUR_CLIENT_ID>:<YOUR_CLIENT_SECRET>)
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&code=<AUTHORIZATION_CODE>&redirect_uri=<URL_ENCODED_REDIRECT_URI>&code_verifier=<PKCE_CODE_VERIFIER>
+```
+
+這個請求中的 `redirect_uri` 必須與授權請求使用的已登記 URI 相同。`code_verifier` 必須是產生授權請求 challenge 的原始 verifier。
+
+成功回應的格式如下：
+
+```json
+{
+  "access_token": "<ACCESS_TOKEN>",
+  "token_type": "Bearer",
+  "expires_in": 2592000,
+  "refresh_token": "<REFRESH_TOKEN>",
+  "scope": "profile:read research:read"
+}
+```
+
+回應中的數值僅供說明。請一律使用伺服器回傳的 `expires_in`、`scope` 及 token 字串。
+
+Access token 是使用者級別，並繫結至：
+
+- 同意授權的 TQX 使用者
+- 你的 `client_id`
+- 所選的 resource
+- 使用者同意的 scopes
+- 同意頁面所選的任何交易帳戶授權
+
+標準授權碼 token 不使用 MCP token exchange 專用的 `act` 或 `delegated_client_id` claims。
+
+請把 access token 和 refresh token 存在只供後端使用的 credential store。不要把任何 token 放入 URL 或寫入日誌。
+
+## 選擇 resource 和 scopes
+
+每個 access token 只會對應一個 resource。如果你的應用程式需要 Research 和 Trading 兩個 resource，請分別申請 token。
+
+如果應用程式只需要使用者 profile 及交易功能，請只申請一個 Trading token，並在同一次授權請求中使用 `profile:read` 及所需的交易 scopes。
+
+### Research resource
+
+```text
+resource=https://www.tqx.trade/pandaApi
+```
+
+可用 scopes：
+
+- `profile:read` — 透過 resource 的使用者資訊端點讀取已登入使用者的 profile
+- `research:read` — 讀取研究資源
+- `research:write` — 建立或更新研究資源
+- `research:run` — 執行研究任務
+
+`profile:read` 單獨使用並不構成研究工作流程。請和應用程式實際需要的業務 scopes 一起請求。
+
+### Trading resource
+
+```text
+resource=https://www.tqx.trade/openapi
+```
+
+可用 scopes：
+
+- `profile:read` — 讀取已登入使用者的 profile
+- `trade:read` — 讀取使用者獲准存取的交易帳戶及市場活動
+- `order:write` — 在使用者及帳戶授權允許的範圍內建立、修改或取消訂單
+- `ranking:read` — 讀取使用者可用的排名資料
+
+如果應用程式需要讀取使用者 profile 及交易功能，建議一次請求：
+
+```text
+resource=https://www.tqx.trade/openapi
+scope=profile:read trade:read order:write
+```
+
+`profile:read` 不會授予交易帳戶存取權。交易請求仍需要相關交易 scope，以及使用者選擇的帳戶授權。相同的 Trading access token 可以呼叫 `GET /user/info` 和允許的 Trading API。
+
+請勿把 Research access token 用於 Trading resource，也不要把 Trading access token 用於 Research resource。Resource server 會驗證 token audience。
+
+## 呼叫 resource API
+
+將 access token 作為 Bearer token 傳送，並使用所選 resource 的 API 文件中指定的路徑。
+
+### Research 請求
+
+```http
+GET /qube/api/<RESEARCH_API_PATH> HTTP/1.1
+Host: www.tqx.trade
+Authorization: Bearer <RESEARCH_ACCESS_TOKEN>
+Accept: application/json
+```
+
+請參閱 [Qube API 參考](/hk/qube/api/factors)，了解各 resource 的請求及回應格式。
+
+如要讀取已登入使用者的 profile，請使用 `GET /user/info`，並提供包含 `profile:read` 的 Research 或 Trading access token。
+
+### Trading 請求
+
+```http
+GET /openapi/v1/trading/account HTTP/1.1
+Host: www.tqx.trade
+Authorization: Bearer <TRADING_ACCESS_TOKEN>
+Accept: application/json
+```
+
+請參閱 [Trading OpenAPI 參考文件](https://www.tqx.ai/openapi/v1/scalar)、[Trading API 概覽](/hk/trading/info) 及 [帳戶資產端點](/hk/trading/api/get-assets)，了解請求及回應格式。
+
+## 更新 access token
+
+Access token 到期時，請使用上一個回應中的 refresh token。使用相同的 HTTP Basic 方法驗證 client：
+
+```http
+POST /oauth/token HTTP/1.1
+Host: oauth.tqx.ai
+Authorization: Basic base64(<YOUR_CLIENT_ID>:<YOUR_CLIENT_SECRET>)
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token&refresh_token=<REFRESH_TOKEN>
+```
+
+伺服器會輪換 refresh token。請以最新回應的 refresh token 取代已儲存的 token，並以原子方式更新 access token。
+
+Refresh 不會新增 scopes，也不會改變使用者、client、resource 或已同意的帳戶授權。如果 refresh 以 `invalid_grant` 失敗，請停止重試，讓使用者重新進行授權流程。
+
+## 處理錯誤
+
+你的整合應明確處理以下 OAuth errors：
+
+| Error | 意義 | 處理方式 |
+| --- | --- | --- |
+| `invalid_client` | Client 驗證失敗。 | 檢查 Basic credentials，並確認 secret 只在後端使用。 |
+| `invalid_grant` | Code、verifier、redirect URI 或 refresh token 無效或已過期。 | 開始新的授權流程，不要無限重試相同 code。 |
+| `invalid_scope` | 請求或同意的 scope 不受支援或不被允許。 | 只請求所選 resource 可用的 scopes。 |
+| `invalid_target` | Resource 遺失、格式錯誤，或與授權不相符。 | 使用 canonical resource URL；如有需要，重新取得 token。 |
+| `access_denied` | 使用者拒絕請求，或 web session 已失效。 | 顯示適當的登入訊息，讓使用者重試。 |
+
+即使 token 已簽發，resource API 仍可能回傳授權錯誤。遇到 access token 過期或撤銷時，請更新 token 或重新授權，不要自動擴大 scopes。
+
+## 安全檢查清單
+
+- 每次授權請求都使用 authorization code flow 及 PKCE `S256`。
+- 每次請求都產生並驗證新的高熵 `state`。
+- 驗證 callback issuer 及完整、已登記的 `redirect_uri`。
+- 生產環境的 redirect URI 及後端請求都使用 HTTPS。
+- 將 client secret 透過 HTTP Basic 傳到 token endpoint，絕不放入 URL。
+- 把 client credentials、codes 及 tokens 存放在只供後端使用的儲存空間。
+- 從日誌、traces 及錯誤報告中遮蔽 Authorization header 和 token response。
+- 每個 token 只用於它所簽發的 resource。
+- 只請求操作所需的最小 scopes 集合。
+- 不要無限重試 `invalid_grant`。Grant 失效時，開始新的使用者授權流程。
