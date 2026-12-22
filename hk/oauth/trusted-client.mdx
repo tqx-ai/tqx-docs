@@ -79,6 +79,96 @@ state=<RANDOM_STATE>
 https://oauth.tqx.ai/oauth/authorize?client_id=<YOUR_CLIENT_ID>&redirect_uri=<URL_ENCODED_REDIRECT_URI>&response_type=code&resource=<URL_ENCODED_RESOURCE>&scope=<URL_ENCODED_SCOPES>&code_challenge=<PKCE_CODE_CHALLENGE>&code_challenge_method=S256&state=<RANDOM_STATE>
 ```
 
+`<URL_ENCODED_SCOPES>` 是把以空白分隔的 scope 清單做 URL query encoding 後的值；例如 `profile:read trade:read order:write` 編碼後為 `profile%3Aread+trade%3Aread+order%3Awrite`（空白亦可編碼為 `%20`）。請使用語言標準庫的 URL／query 建構器，讓 `redirect_uri`、`resource` 與 `scope` 自動完成編碼：
+
+<CodeGroup>
+
+```typescript TypeScript icon="js"
+import { createHash, randomBytes } from "node:crypto";
+
+const codeVerifier = randomBytes(32).toString("base64url");
+const codeChallenge = createHash("sha256")
+  .update(codeVerifier)
+  .digest("base64url");
+const state = randomBytes(16).toString("base64url");
+
+const url = new URL("https://oauth.tqx.ai/oauth/authorize");
+url.search = new URLSearchParams({
+  client_id: process.env.TQX_CLIENT_ID!,
+  redirect_uri: "https://your-app.example.com/oauth/callback",
+  response_type: "code",
+  resource: "https://www.tqx.trade/openapi",
+  scope: "profile:read trade:read order:write",
+  code_challenge: codeChallenge,
+  code_challenge_method: "S256",
+  state,
+}).toString();
+
+// 將 `state` 與 `codeVerifier` 存在使用者的後端 session 中，再重新導向至 `url.toString()`。
+```
+
+```python Python icon="python"
+import base64
+import hashlib
+import os
+import secrets
+from urllib.parse import urlencode
+
+code_verifier = secrets.token_urlsafe(32)
+code_challenge = base64.urlsafe_b64encode(
+    hashlib.sha256(code_verifier.encode("ascii")).digest()
+).rstrip(b"=").decode("ascii")
+state = secrets.token_urlsafe(16)
+
+params = {
+    "client_id": os.environ["TQX_CLIENT_ID"],
+    "redirect_uri": "https://your-app.example.com/oauth/callback",
+    "response_type": "code",
+    "resource": "https://www.tqx.trade/openapi",
+    "scope": "profile:read trade:read order:write",
+    "code_challenge": code_challenge,
+    "code_challenge_method": "S256",
+    "state": state,
+}
+authorize_url = f"https://oauth.tqx.ai/oauth/authorize?{urlencode(params)}"
+
+# 將 `state` 與 `code_verifier` 存在使用者的後端 session 中，再重新導向至 `authorize_url`。
+```
+
+```rust Rust icon="rust"
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+use rand::RngCore;
+use sha2::{Digest, Sha256};
+use url::Url;
+
+let mut verifier_bytes = [0u8; 32];
+let mut state_bytes = [0u8; 16];
+rand::thread_rng().fill_bytes(&mut verifier_bytes);
+rand::thread_rng().fill_bytes(&mut state_bytes);
+
+let code_verifier = URL_SAFE_NO_PAD.encode(verifier_bytes);
+let code_challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(code_verifier.as_bytes()));
+let state = URL_SAFE_NO_PAD.encode(state_bytes);
+
+let authorize_url = Url::parse_with_params(
+    "https://oauth.tqx.ai/oauth/authorize",
+    &[
+        ("client_id", std::env::var("TQX_CLIENT_ID")?.as_str()),
+        ("redirect_uri", "https://your-app.example.com/oauth/callback"),
+        ("response_type", "code"),
+        ("resource", "https://www.tqx.trade/openapi"),
+        ("scope", "profile:read trade:read order:write"),
+        ("code_challenge", code_challenge.as_str()),
+        ("code_challenge_method", "S256"),
+        ("state", state.as_str()),
+    ],
+)?;
+
+// 將 `state` 與 `code_verifier` 存在使用者的後端 session 中，再重新導向至 `authorize_url`。
+```
+
+</CodeGroup>
+
 `resource` 決定 access token 的 audience。`scope` 決定 TQX 同意頁面顯示的權限。請求的 scopes 必須由所選 resource 支援，並且獲 client 允許。
 
 ### 2. 讓使用者同意存取
@@ -120,6 +210,76 @@ grant_type=authorization_code&code=<AUTHORIZATION_CODE>&redirect_uri=<URL_ENCODE
 ```
 
 這個請求中的 `redirect_uri` 必須與授權請求使用的已登記 URI 相同。`code_verifier` 必須是產生授權請求 challenge 的原始 verifier。
+
+<CodeGroup>
+
+```typescript TypeScript icon="js"
+const basic = Buffer.from(
+  `${process.env.TQX_CLIENT_ID}:${process.env.TQX_CLIENT_SECRET}`,
+).toString("base64");
+
+const response = await fetch("https://oauth.tqx.ai/oauth/token", {
+  method: "POST",
+  headers: {
+    Authorization: `Basic ${basic}`,
+    "Content-Type": "application/x-www-form-urlencoded",
+  },
+  body: new URLSearchParams({
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: "https://your-app.example.com/oauth/callback",
+    code_verifier: codeVerifier,
+  }),
+});
+
+if (!response.ok) {
+  throw new Error(`Token exchange failed: ${response.status}`);
+}
+
+const tokens = await response.json();
+```
+
+```python Python icon="python"
+import os
+import requests
+
+response = requests.post(
+    "https://oauth.tqx.ai/oauth/token",
+    auth=(os.environ["TQX_CLIENT_ID"], os.environ["TQX_CLIENT_SECRET"]),
+    data={
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": "https://your-app.example.com/oauth/callback",
+        "code_verifier": code_verifier,
+    },
+    timeout=10,
+)
+response.raise_for_status()
+tokens = response.json()
+```
+
+```rust Rust icon="rust"
+let client = reqwest::Client::new();
+let tokens: serde_json::Value = client
+    .post("https://oauth.tqx.ai/oauth/token")
+    .basic_auth(
+        std::env::var("TQX_CLIENT_ID")?,
+        Some(std::env::var("TQX_CLIENT_SECRET")?),
+    )
+    .form(&[
+        ("grant_type", "authorization_code"),
+        ("code", code.as_str()),
+        ("redirect_uri", "https://your-app.example.com/oauth/callback"),
+        ("code_verifier", code_verifier.as_str()),
+    ])
+    .send()
+    .await?
+    .error_for_status()?
+    .json()
+    .await?;
+```
+
+</CodeGroup>
 
 成功回應的格式如下：
 

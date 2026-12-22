@@ -79,6 +79,96 @@ For example, construct the URL on your backend instead of concatenating unescape
 https://oauth.tqx.ai/oauth/authorize?client_id=<YOUR_CLIENT_ID>&redirect_uri=<URL_ENCODED_REDIRECT_URI>&response_type=code&resource=<URL_ENCODED_RESOURCE>&scope=<URL_ENCODED_SCOPES>&code_challenge=<PKCE_CODE_CHALLENGE>&code_challenge_method=S256&state=<RANDOM_STATE>
 ```
 
+`<URL_ENCODED_SCOPES>` is the space-separated scope list encoded as a URL query value—for example, `profile:read trade:read order:write` encodes to `profile%3Aread+trade%3Aread+order%3Awrite` (or with `%20` for spaces). Use your language's standard URL/query builder so `redirect_uri`, `resource`, and `scope` are encoded automatically:
+
+<CodeGroup>
+
+```typescript TypeScript icon="js"
+import { createHash, randomBytes } from "node:crypto";
+
+const codeVerifier = randomBytes(32).toString("base64url");
+const codeChallenge = createHash("sha256")
+  .update(codeVerifier)
+  .digest("base64url");
+const state = randomBytes(16).toString("base64url");
+
+const url = new URL("https://oauth.tqx.ai/oauth/authorize");
+url.search = new URLSearchParams({
+  client_id: process.env.TQX_CLIENT_ID!,
+  redirect_uri: "https://your-app.example.com/oauth/callback",
+  response_type: "code",
+  resource: "https://www.tqx.trade/openapi",
+  scope: "profile:read trade:read order:write",
+  code_challenge: codeChallenge,
+  code_challenge_method: "S256",
+  state,
+}).toString();
+
+// Store `state` and `codeVerifier` in the user's server-side session, then redirect to `url.toString()`.
+```
+
+```python Python icon="python"
+import base64
+import hashlib
+import os
+import secrets
+from urllib.parse import urlencode
+
+code_verifier = secrets.token_urlsafe(32)
+code_challenge = base64.urlsafe_b64encode(
+    hashlib.sha256(code_verifier.encode("ascii")).digest()
+).rstrip(b"=").decode("ascii")
+state = secrets.token_urlsafe(16)
+
+params = {
+    "client_id": os.environ["TQX_CLIENT_ID"],
+    "redirect_uri": "https://your-app.example.com/oauth/callback",
+    "response_type": "code",
+    "resource": "https://www.tqx.trade/openapi",
+    "scope": "profile:read trade:read order:write",
+    "code_challenge": code_challenge,
+    "code_challenge_method": "S256",
+    "state": state,
+}
+authorize_url = f"https://oauth.tqx.ai/oauth/authorize?{urlencode(params)}"
+
+# Store `state` and `code_verifier` in the user's server-side session, then redirect to `authorize_url`.
+```
+
+```rust Rust icon="rust"
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+use rand::RngCore;
+use sha2::{Digest, Sha256};
+use url::Url;
+
+let mut verifier_bytes = [0u8; 32];
+let mut state_bytes = [0u8; 16];
+rand::thread_rng().fill_bytes(&mut verifier_bytes);
+rand::thread_rng().fill_bytes(&mut state_bytes);
+
+let code_verifier = URL_SAFE_NO_PAD.encode(verifier_bytes);
+let code_challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(code_verifier.as_bytes()));
+let state = URL_SAFE_NO_PAD.encode(state_bytes);
+
+let authorize_url = Url::parse_with_params(
+    "https://oauth.tqx.ai/oauth/authorize",
+    &[
+        ("client_id", std::env::var("TQX_CLIENT_ID")?.as_str()),
+        ("redirect_uri", "https://your-app.example.com/oauth/callback"),
+        ("response_type", "code"),
+        ("resource", "https://www.tqx.trade/openapi"),
+        ("scope", "profile:read trade:read order:write"),
+        ("code_challenge", code_challenge.as_str()),
+        ("code_challenge_method", "S256"),
+        ("state", state.as_str()),
+    ],
+)?;
+
+// Store `state` and `code_verifier` in the user's server-side session, then redirect to `authorize_url`.
+```
+
+</CodeGroup>
+
 `resource` selects the audience of the access token. `scope` selects the permissions shown on the TQX consent page. The requested scopes must be supported by the selected resource and allowed for your client.
 
 ### 2. Let the user approve access
@@ -120,6 +210,76 @@ grant_type=authorization_code&code=<AUTHORIZATION_CODE>&redirect_uri=<URL_ENCODE
 ```
 
 The `redirect_uri` in this request must be the same registered URI used in the authorization request. The `code_verifier` must be the original verifier that produced the authorization request's challenge.
+
+<CodeGroup>
+
+```typescript TypeScript icon="js"
+const basic = Buffer.from(
+  `${process.env.TQX_CLIENT_ID}:${process.env.TQX_CLIENT_SECRET}`,
+).toString("base64");
+
+const response = await fetch("https://oauth.tqx.ai/oauth/token", {
+  method: "POST",
+  headers: {
+    Authorization: `Basic ${basic}`,
+    "Content-Type": "application/x-www-form-urlencoded",
+  },
+  body: new URLSearchParams({
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: "https://your-app.example.com/oauth/callback",
+    code_verifier: codeVerifier,
+  }),
+});
+
+if (!response.ok) {
+  throw new Error(`Token exchange failed: ${response.status}`);
+}
+
+const tokens = await response.json();
+```
+
+```python Python icon="python"
+import os
+import requests
+
+response = requests.post(
+    "https://oauth.tqx.ai/oauth/token",
+    auth=(os.environ["TQX_CLIENT_ID"], os.environ["TQX_CLIENT_SECRET"]),
+    data={
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": "https://your-app.example.com/oauth/callback",
+        "code_verifier": code_verifier,
+    },
+    timeout=10,
+)
+response.raise_for_status()
+tokens = response.json()
+```
+
+```rust Rust icon="rust"
+let client = reqwest::Client::new();
+let tokens: serde_json::Value = client
+    .post("https://oauth.tqx.ai/oauth/token")
+    .basic_auth(
+        std::env::var("TQX_CLIENT_ID")?,
+        Some(std::env::var("TQX_CLIENT_SECRET")?),
+    )
+    .form(&[
+        ("grant_type", "authorization_code"),
+        ("code", code.as_str()),
+        ("redirect_uri", "https://your-app.example.com/oauth/callback"),
+        ("code_verifier", code_verifier.as_str()),
+    ])
+    .send()
+    .await?
+    .error_for_status()?
+    .json()
+    .await?;
+```
+
+</CodeGroup>
 
 A successful response has this shape:
 
