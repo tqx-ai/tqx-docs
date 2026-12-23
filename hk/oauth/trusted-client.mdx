@@ -29,7 +29,7 @@ related:
 - 已為你的應用程式登記的完整 `redirect_uri`
 - 你的應用程式可以申請的 TQX resource
 
-公開的 client 註冊端點不是受信任 client 的建立介面。授權請求只有在 `redirect_uri` 與 client 已登記的 URI 完全相符時才會成功。
+公開的 client 註冊端點不是受信任 client 的建立介面。請使用已登記的 `redirect_uri`。本機開發時，loopback 回呼網址可使用不同的連接埠。
 
 請把 client secret 存放在後端的 secret store 中，絕不可暴露給使用者代理程式。
 
@@ -42,7 +42,7 @@ related:
 | Authorization | `https://oauth.tqx.ai/oauth/authorize` |
 | Token | `https://oauth.tqx.ai/oauth/token` |
 
-如果部署使用不同的 issuer，請使用 authorization server metadata 端點：
+以下是正式環境的授權伺服器中繼資料端點。若使用其他環境，請將 `https://oauth.tqx.ai` 換成該環境的 issuer：
 
 ```text
 https://oauth.tqx.ai/.well-known/oauth-authorization-server
@@ -173,9 +173,9 @@ let authorize_url = Url::parse_with_params(
 
 ### 2. 讓使用者同意存取
 
-TQX 會把使用者重新導向到同意頁面。頁面會顯示你的應用程式登記名稱及請求的權限。使用者必須登入並同意所要求的 scopes。
+TQX 會把使用者重新導向到同意頁面。頁面會顯示你的應用程式登記名稱及請求的權限。使用者登入後，可以只同意部分業務權限。TQX 會自動加入必選的 `profile:read`。你必須請求至少一項業務權限，使用者也必須同意其中至少一項，才能完成授權。
 
-若要使用交易功能，使用者可能還需要授權交易帳戶或帳戶集合。Client secret 本身不會授予交易權限。
+若同意任何交易權限，使用者必須選擇一個合資格的交易帳戶，或明確授權所有合資格的交易帳戶。Client secret 本身不會授予交易權限。
 
 ### 3. 處理 callback
 
@@ -281,7 +281,7 @@ let tokens: serde_json::Value = client
 
 </CodeGroup>
 
-成功回應的格式如下：
+以下範例中，使用者同意了 `trade:read`，但沒有同意 `order:write`。請以回應中的 `scope` 判斷可用權限：
 
 ```json
 {
@@ -289,7 +289,7 @@ let tokens: serde_json::Value = client
   "token_type": "Bearer",
   "expires_in": 2592000,
   "refresh_token": "<REFRESH_TOKEN>",
-  "scope": "profile:read research:read"
+  "scope": "profile:read trade:read"
 }
 ```
 
@@ -316,7 +316,7 @@ Access token 是使用者級別，並繫結至：
 ### Research resource
 
 ```text
-resource=https://www.tqx.trade/pandaApi
+resource=https://www.tqx.trade/tqxApi
 ```
 
 可用 scopes：
@@ -326,7 +326,7 @@ resource=https://www.tqx.trade/pandaApi
 - `research:write` — 建立或更新研究資源
 - `research:run` — 執行研究任務
 
-`profile:read` 單獨使用並不構成研究工作流程。請和應用程式實際需要的業務 scopes 一起請求。
+如果只請求 `profile:read`，授權伺服器會回傳 `invalid_scope`。
 
 ### Trading resource
 
@@ -348,9 +348,9 @@ resource=https://www.tqx.trade/openapi
 scope=profile:read trade:read order:write
 ```
 
-`profile:read` 不會授予交易帳戶存取權。交易請求仍需要相關交易 scope，以及使用者選擇的帳戶授權。相同的 Trading access token 可以呼叫 `GET /user/info` 和允許的 Trading API。
+`profile:read` 不會授予交易帳戶存取權。交易請求仍需要相關交易 scope，以及使用者選擇的帳戶授權。相同的 Trading access token 可以呼叫 `GET /tqxApi/user/info` 和允許的 Trading API。
 
-請勿把 Research access token 用於 Trading resource，也不要把 Trading access token 用於 Research resource。Resource server 會驗證 token audience。
+Research API 只接受 Research token，Trading API 只接受 Trading token。下方的使用者資料端點則接受這兩種 token。
 
 ## 呼叫 resource API
 
@@ -358,8 +358,10 @@ scope=profile:read trade:read order:write
 
 ### Research 請求
 
+以下範例使用具備 `research:read` 權限的 token 列出因子。
+
 ```http
-GET /qube/api/<RESEARCH_API_PATH> HTTP/1.1
+GET /tqxApi/qube/api/factors HTTP/1.1
 Host: www.tqx.trade
 Authorization: Bearer <RESEARCH_ACCESS_TOKEN>
 Accept: application/json
@@ -367,9 +369,20 @@ Accept: application/json
 
 請參閱 [Qube API 參考](/hk/qube/api/factors)，了解各 resource 的請求及回應格式。
 
-如要讀取已登入使用者的 profile，請使用 `GET /user/info`，並提供包含 `profile:read` 的 Research 或 Trading access token。
+### 使用者資料請求
+
+使用具備 `profile:read` 權限的 Research 或 Trading token，讀取已登入使用者的資料：
+
+```http
+GET /tqxApi/user/info HTTP/1.1
+Host: www.tqx.trade
+Authorization: Bearer <ACCESS_TOKEN>
+Accept: application/json
+```
 
 ### Trading 請求
+
+查詢帳戶資產需要 `trade:read`。以下範例適用於只授權一個帳戶的 token。若使用者授權所有帳戶，請在請求路徑加上 `?agent_id=<AGENT_ID>`，指定要查詢的帳戶。
 
 ```http
 GET /openapi/v1/trading/account HTTP/1.1
@@ -404,6 +417,7 @@ Refresh 不會新增 scopes，也不會改變使用者、client、resource 或�
 | Error | 意義 | 處理方式 |
 | --- | --- | --- |
 | `invalid_client` | Client 驗證失敗。 | 檢查 Basic credentials，並確認 secret 只在後端使用。 |
+| `unauthorized_client` | Client 未獲准使用指定的 resource 或授權方式。 | 向 TQX 營運團隊確認 client 的登記設定。 |
 | `invalid_grant` | Code、verifier、redirect URI 或 refresh token 無效或已過期。 | 開始新的授權流程，不要無限重試相同 code。 |
 | `invalid_scope` | 請求或同意的 scope 不受支援或不被允許。 | 只請求所選 resource 可用的 scopes。 |
 | `invalid_target` | Resource 遺失、格式錯誤，或與授權不相符。 | 使用 canonical resource URL；如有需要，重新取得 token。 |

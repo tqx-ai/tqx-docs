@@ -29,7 +29,7 @@ Contact TQX operations to receive:
 - The exact `redirect_uri` registered for your application
 - The TQX resource that your application is allowed to request
 
-The public client-registration endpoint is not a trusted-client provisioning interface. An authorization request only succeeds when its `redirect_uri` exactly matches one of the URIs registered for your client.
+The public client-registration endpoint is not a trusted-client provisioning interface. Use a registered `redirect_uri`. For local development, a loopback redirect URI may use a different port.
 
 Keep the client secret in your backend's secret store. Never expose it to a user agent.
 
@@ -42,7 +42,7 @@ Use the TQX authorization server endpoints below:
 | Authorization | `https://oauth.tqx.ai/oauth/authorize` |
 | Token | `https://oauth.tqx.ai/oauth/token` |
 
-Use the authorization server metadata endpoint when your deployment provides a different issuer:
+The production authorization server publishes its metadata here. For another environment, replace `https://oauth.tqx.ai` with that environment’s issuer:
 
 ```text
 https://oauth.tqx.ai/.well-known/oauth-authorization-server
@@ -173,9 +173,9 @@ let authorize_url = Url::parse_with_params(
 
 ### 2. Let the user approve access
 
-TQX redirects the user to the consent page. The page shows the registered name of your application and the requested permissions. The user must sign in and approve the requested scopes.
+TQX redirects the user to the consent page. The page shows the registered name of your application and the requested permissions. After signing in, the user can approve a subset of the requested business scopes. TQX automatically adds the mandatory `profile:read` scope. You must request at least one business scope, and the user must approve at least one of them.
 
-For trading access, the user may also need to authorize a trading account or account set. A client secret does not grant trading access by itself.
+To approve any trading scope, the user must select one eligible trading account or explicitly authorize all eligible accounts. A client secret does not grant trading access by itself.
 
 ### 3. Handle the callback
 
@@ -281,7 +281,7 @@ let tokens: serde_json::Value = client
 
 </CodeGroup>
 
-A successful response has this shape:
+In this example, the user approved `trade:read` but not `order:write`. Check the returned `scope` to determine which permissions the user granted:
 
 ```json
 {
@@ -289,7 +289,7 @@ A successful response has this shape:
   "token_type": "Bearer",
   "expires_in": 2592000,
   "refresh_token": "<REFRESH_TOKEN>",
-  "scope": "profile:read research:read"
+  "scope": "profile:read trade:read"
 }
 ```
 
@@ -316,7 +316,7 @@ If your application only needs the user's profile and trading capabilities, requ
 ### Research resource
 
 ```text
-resource=https://www.tqx.trade/pandaApi
+resource=https://www.tqx.trade/tqxApi
 ```
 
 Available scopes:
@@ -326,7 +326,7 @@ Available scopes:
 - `research:write` — create or update research resources
 - `research:run` — run research tasks
 
-The `profile:read` scope alone is not a research workflow. Request it together with the business scopes your application needs.
+Requesting only `profile:read` returns `invalid_scope`.
 
 ### Trading resource
 
@@ -348,9 +348,9 @@ resource=https://www.tqx.trade/openapi
 scope=profile:read trade:read order:write
 ```
 
-`profile:read` does not grant access to trading accounts. Trading requests also require the relevant trading scope and the account authorization selected by the user. The same Trading access token can call `GET /user/info` and the permitted Trading APIs.
+`profile:read` does not grant access to trading accounts. Trading requests also require the relevant trading scope and the account authorization selected by the user. The same Trading access token can call `GET /tqxApi/user/info` and the permitted Trading APIs.
 
-Do not use a Research access token with the Trading resource, or a Trading access token with the Research resource. The resource server validates the token audience.
+Use Research tokens for Research APIs and Trading tokens for Trading APIs. The user profile endpoint below accepts either token.
 
 ## Call a resource API
 
@@ -358,8 +358,10 @@ Send the access token as a Bearer token. Use the API path documented for the sel
 
 ### Research request
 
+This example lists factors with a token that includes `research:read`.
+
 ```http
-GET /qube/api/<RESEARCH_API_PATH> HTTP/1.1
+GET /tqxApi/qube/api/factors HTTP/1.1
 Host: www.tqx.trade
 Authorization: Bearer <RESEARCH_ACCESS_TOKEN>
 Accept: application/json
@@ -367,9 +369,20 @@ Accept: application/json
 
 See the [Qube API reference](/qube/api/factors) for resource-specific request and response formats.
 
-To read the signed-in user's profile, use `GET /user/info` with a Research or Trading access token that includes `profile:read`.
+### User profile request
+
+To read the signed-in user's profile, use a Research or Trading token with `profile:read`:
+
+```http
+GET /tqxApi/user/info HTTP/1.1
+Host: www.tqx.trade
+Authorization: Bearer <ACCESS_TOKEN>
+Accept: application/json
+```
 
 ### Trading request
+
+Reading account assets requires `trade:read`. This example uses a token bound to one account. If the user authorized all accounts, append `?agent_id=<AGENT_ID>` to the request path to select the account.
 
 ```http
 GET /openapi/v1/trading/account HTTP/1.1
@@ -404,6 +417,7 @@ Your integration should handle these OAuth errors explicitly:
 | Error | Meaning | What to do |
 | --- | --- | --- |
 | `invalid_client` | Client authentication failed. | Check the Basic credentials and keep the secret on the backend. |
+| `unauthorized_client` | The client cannot use the requested resource or grant type. | Confirm the client registration with TQX operations. |
 | `invalid_grant` | The code, verifier, redirect URI, or refresh token is invalid or expired. | Start a new authorization flow. Do not retry the same code indefinitely. |
 | `invalid_scope` | The requested or approved scope is not supported or permitted. | Request only the scopes available for the selected resource. |
 | `invalid_target` | The resource is missing, malformed, or does not match the authorization. | Use the canonical resource URL and request a new token if needed. |
